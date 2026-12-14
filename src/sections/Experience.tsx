@@ -1,85 +1,129 @@
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { experiences } from '@/content/experience'
 import { useT } from '@/app/providers/locale-context'
-import { GlassCard } from '@/components/ui/GlassCard'
-import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Reveal } from '@/components/ui/Reveal'
+import { SectionMark } from '@/components/ui/SectionMark'
+import { Emph } from '@/components/ui/Emph'
 import { Chip } from '@/components/ui/Chip'
+import { cn } from '@/lib/cn'
 
+/** Experience as an index of rows rather than a card timeline: period, role
+ *  and company scan in one line each, and a row opens to show what was
+ *  actually built there. The current job starts open. */
 export function Experience() {
   const t = useT()
+  const [open, setOpen] = useState<string | null>(
+    () => experiences.find((item) => item.current)?.id ?? experiences[0]?.id ?? null,
+  )
 
   return (
-    <section id="experiencia" className="section-rule defer-paint scroll-mt-24 py-20 sm:py-28">
+    <section id="experiencia" className="seam-top relative bg-bg py-24 sm:py-32">
       <div className="section-shell">
-        <Reveal>
-          <SectionHeading
-            eyebrow={t({ pt: 'Experiência', en: 'Experience' })}
-            title={t({
-              pt: 'Onde eu trabalhei e o que construí lá',
-              en: 'Where I have worked and what I built there',
-            })}
-          />
-        </Reveal>
+        <SectionMark id="experiencia" />
 
-        <ol className="relative mt-12 space-y-6">
-          {/* The rail sits behind the cards and stops at the last marker. */}
-          <span
-            aria-hidden
-            className="absolute bottom-8 left-[15px] top-8 hidden w-px bg-gradient-to-b from-line/20 via-line/10 to-transparent sm:block"
-          />
+        <div className="mt-14 grid gap-8 lg:grid-cols-12">
+          <h2 className="display text-[clamp(3rem,6.4vw,6rem)] lg:col-span-8">
+            <Emph
+              text={t({
+                pt: 'Onde eu trabalhei e o que *construí* lá',
+                en: 'Where I worked and what I *built* there',
+              })}
+            />
+          </h2>
+        </div>
 
-          {experiences.map((item, index) => (
-            <Reveal as="li" key={item.id} delay={index * 60} className="relative sm:pl-12">
-              <span
-                aria-hidden
-                className="absolute left-0 top-8 hidden h-[31px] w-[31px] place-items-center rounded-full border border-line/10 bg-bg-elev sm:grid"
-              >
-                <span
-                  className={
-                    item.current
-                      ? 'h-2.5 w-2.5 rounded-full bg-ink shadow-[0_0_0_4px_rgb(var(--line)/0.1)]'
-                      : 'h-2 w-2 rounded-full bg-ink-subtle/60'
-                  }
-                />
-              </span>
-
-              <GlassCard interactive className="px-6 py-7 sm:px-8">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="text-xl font-semibold">{t(item.role)}</h3>
-                  <span className="font-mono text-xs text-ink-subtle">{t(item.period)}</span>
-                </div>
-
-                <p className="mt-1 text-sm text-ink-muted">
-                  <span className="font-medium text-brand-400">{item.company}</span> · {item.location}
-                  {item.current && (
-                    <span className="ml-2 rounded-full border border-brand-400/30 bg-brand-500/10 px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wide text-brand-400">
-                      {t({ pt: 'Atual', en: 'Current' })}
+        <ol className="mt-16 border-t border-line/20">
+          {experiences.map((item, index) => {
+            const isOpen = open === item.id
+            const panelId = `exp-${item.id}`
+            return (
+              <Reveal as="li" key={item.id} delay={index * 50} className="border-b border-line/20">
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpen(isOpen ? null : item.id)}
+                    className="group grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 py-7 text-left md:grid-cols-[10rem_1fr_14rem_auto]"
+                  >
+                    <span className="kicker order-2 col-span-2 text-ink-subtle md:order-none md:col-span-1">
+                      {t(item.period)}
                     </span>
+                    <span
+                      className={cn(
+                        'display text-[clamp(1.9rem,3.4vw,3rem)] transition-all duration-500 group-hover:translate-x-2',
+                        isOpen && 'italic text-brand-500',
+                      )}
+                    >
+                      {t(item.role)}
+                    </span>
+                    <span className="hidden text-sm text-ink-muted md:block">
+                      {item.company}
+                      {item.current && (
+                        <span className="kicker ml-2 rounded-full bg-cobalt px-2 py-0.5 text-on-cobalt">
+                          {t({ pt: 'Atual', en: 'Now' })}
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={cn(
+                        'grid h-11 w-11 place-items-center rounded-full border border-line/20 transition-all duration-500',
+                        isOpen
+                          ? 'rotate-45 border-cobalt bg-cobalt text-on-cobalt'
+                          : 'group-hover:border-cobalt group-hover:text-brand-500',
+                      )}
+                    >
+                      <Plus size={18} />
+                    </span>
+                  </button>
+                </h3>
+
+                {/* Animate height through the grid-rows 0fr -> 1fr trick. */}
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-label={`${t(item.role)} — ${item.company}`}
+                  className={cn(
+                    'grid transition-[grid-template-rows] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
                   )}
-                </p>
-
-                <p className="mt-4 text-pretty leading-relaxed text-ink-muted">{t(item.summary)}</p>
-
-                <ul className="mt-5 space-y-2.5">
-                  {item.highlights.map((highlight, i) => (
-                    <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-muted">
-                      <span
-                        aria-hidden
-                        className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent-400"
-                      />
-                      {t(highlight)}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {item.tech.map((tech) => (
-                    <Chip key={tech.label} label={tech.label} slug={tech.slug} />
-                  ))}
+                >
+                  <div className="overflow-hidden" {...(isOpen ? {} : { inert: '' })}>
+                    <div className="grid gap-8 pb-10 md:grid-cols-[10rem_1fr] md:gap-x-6">
+                      <p className="text-sm text-ink-muted md:pt-1">
+                        <span className="font-medium text-ink md:hidden">{item.company} · </span>
+                        {item.location}
+                      </p>
+                      <div className="max-w-3xl">
+                        <p className="text-pretty text-lg leading-relaxed text-ink">
+                          {t(item.summary)}
+                        </p>
+                        <ul className="mt-6 space-y-3">
+                          {item.highlights.map((highlight, i) => (
+                            <li
+                              key={i}
+                              className="flex gap-4 text-pretty leading-relaxed text-ink-muted"
+                            >
+                              <span className="kicker mt-1 shrink-0 text-brand-500">
+                                {String(i + 1).padStart(2, '0')}
+                              </span>
+                              {t(highlight)}
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="mt-7 flex flex-wrap gap-2">
+                          {item.tech.map((tech) => (
+                            <Chip key={tech.label} label={tech.label} slug={tech.slug} />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </GlassCard>
-            </Reveal>
-          ))}
+              </Reveal>
+            )
+          })}
         </ol>
       </div>
     </section>

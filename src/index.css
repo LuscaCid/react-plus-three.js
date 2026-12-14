@@ -8,8 +8,10 @@
   }
 
   html {
-    scroll-behavior: smooth;
-    /* Header height + breathing room, so anchor links never land under it. */
+    /* Nothing scrolls sideways: wide decorative type and the curved seams are
+       allowed to overhang. `clip` keeps sticky positioning intact. */
+    overflow-x: clip;
+    /* Lenis eases the scroll itself; CSS smooth scrolling would fight it. */
     scroll-padding-top: 6rem;
     -webkit-tap-highlight-color: transparent;
   }
@@ -17,18 +19,19 @@
   body {
     @apply bg-bg font-sans text-ink antialiased;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
+    font-feature-settings: 'ss01', 'cv11';
   }
 
   ::selection {
-    @apply bg-brand-500/25 text-ink;
+    background: rgb(var(--cobalt));
+    color: rgb(var(--on-cobalt));
   }
 
   :focus-visible {
     @apply outline-none ring-2 ring-brand-400 ring-offset-2 ring-offset-bg;
   }
 
-  /* Scrollbar, dark-theme aware through the tokens. */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -46,22 +49,138 @@
 
 @layer components {
   .section-shell {
-    @apply mx-auto w-full max-w-content px-5 sm:px-8;
+    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-10;
   }
 
-  .gradient-text {
-    @apply bg-gradient-to-br from-ink via-ink to-ink-muted bg-clip-text text-transparent;
+  /* Display type: the serif carries every headline, with the italic used for
+     the one word a sentence leans on. */
+  .display {
+    @apply font-display font-normal leading-[0.92] tracking-[-0.02em];
+  }
+  .display em {
+    @apply italic text-brand-500;
+  }
+  .on-cobalt .display em,
+  .on-night .display em {
+    color: inherit;
   }
 
-  /* Full-viewport-width hairline on a section's top edge. Sections are
-     full-bleed blocks - only .section-shell inside them is constrained - so
-     the border runs edge to edge for free. */
+  /* Small uppercase label used for section marks, kickers and the menu. */
+  .kicker {
+    @apply font-mono text-[0.68rem] font-medium uppercase tracking-[0.22em];
+  }
+
+  /* Full-bleed colour bands. The page alternates paper, night and cobalt so
+     each part of the story has its own room. */
+  .on-cobalt {
+    background: rgb(var(--cobalt));
+    color: rgb(var(--on-cobalt));
+    --ink: var(--on-cobalt);
+    --ink-muted: 214 222 255;
+    --ink-subtle: 176 190 255;
+    --line: 255 255 255;
+    --brand-400: 255 255 255;
+    --brand-500: 255 255 255;
+  }
+  .on-night {
+    background: rgb(var(--night));
+    color: rgb(var(--on-night));
+    --ink: var(--on-night);
+    --ink-muted: 168 173 198;
+    --ink-subtle: 122 127 152;
+    --line: 255 255 255;
+    --surface: 24 27 42;
+    --bg-elev: 18 20 32;
+    --brand-400: 132 154 255;
+    --brand-500: 108 134 255;
+  }
+
+  /* Segmented toggles keep their contrast on a cobalt band: the active
+     option turns white with cobalt text instead of ink on paper. */
+  .on-cobalt [role='radiogroup'] [aria-checked='true'] {
+    background: rgb(var(--on-cobalt));
+    color: rgb(var(--cobalt));
+  }
+  .on-cobalt [role='radiogroup'] {
+    border-color: rgb(var(--on-cobalt) / 0.3);
+    background: transparent;
+  }
+
+  /* Curved seams between bands: the band below swells up into the one above
+     instead of meeting it on a hard line. */
+  .seam-top {
+    position: relative;
+    /* The swell is wider than the viewport; clip it sideways only. `clip`
+       (unlike hidden) makes no scroll container, so sticky children work. */
+    overflow-x: clip;
+  }
+  .seam-top::before {
+    content: '';
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: -3.5rem;
+    height: 7rem;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: inherit;
+    pointer-events: none;
+  }
+  @media (min-width: 768px) {
+    .seam-top::before {
+      top: -5.5rem;
+      height: 11rem;
+    }
+  }
+
   .section-rule {
     border-top: 1px solid var(--rule);
   }
 
+  .gradient-text {
+    @apply text-brand-500;
+  }
+
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line/10 bg-surface/40 px-3 py-1 font-mono text-[0.7rem] uppercase tracking-wide text-ink-muted;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line/15 px-3 py-1 font-mono text-[0.7rem] uppercase tracking-wide text-ink-muted;
+  }
+
+  /* Underline that draws in from the left on hover. */
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-draw:hover,
+  .link-draw:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Words of a scroll-lit paragraph: each one brightens as the section's
+     progress passes its own index. --i and --n are set per word. */
+  .lit-word {
+    opacity: calc(0.16 + 0.84 * clamp(0, (var(--p, 0) * var(--n) * 1.25 - var(--i)) / 1.5, 1));
+    transition: opacity 0.12s linear;
+  }
+
+  /* Text that rises out of its own line box. */
+  .rise-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .rise-mask > span {
+    display: inline-block;
+  }
+
+  .marquee-track {
+    @apply flex w-max animate-marquee;
+  }
+  .marquee-track:hover {
+    animation-play-state: paused;
   }
 }
 
@@ -74,10 +193,19 @@
     text-wrap: pretty;
   }
 
-  /* Long sections skip layout/paint work until they approach the viewport. */
   .defer-paint {
     content-visibility: auto;
     contain-intrinsic-size: auto 600px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit-word {
+    opacity: 1;
+  }
+  .marquee-track,
+  .animate-rise-in {
+    animation: none !important;
   }
 }
 
@@ -120,6 +248,12 @@
 
   .section-rule {
     border-top: 0 !important;
+  }
+
+  .on-cobalt,
+  .on-night {
+    background: #fff !important;
+    color: #000 !important;
   }
 
   .print-hide {

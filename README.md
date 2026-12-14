@@ -16,9 +16,24 @@ construídos a partir da arquitetura real de cada sistema.
 | Rotas | react-router-dom (`/` e `/cv`) |
 | Ícones | `simple-icons` (marcas, como paths) + `lucide-react` (interface) |
 | Formulário | EmailJS |
+| Scroll | Lenis (scroll suave; desligado com `prefers-reduced-motion`) |
+| Fontes | Instrument Serif, Geist e JetBrains Mono, auto-hospedadas via Fontsource |
 
-Sem dependência de 3D, animação ou UI kit: os componentes de vidro, o fundo em
-gradiente e os diagramas são próprios.
+Sem dependência de 3D ou UI kit. As animações ligadas ao scroll (showreel,
+manifesto, pilha de prints) não usam biblioteca: `useScrollProgress` escreve o
+progresso numa custom property `--p` e o CSS faz o resto, sem re-render.
+
+### Linguagem visual
+
+- **Cor:** neutros frios mais um cobalto (`--cobalt`) que ocupa faixas inteiras
+  da página (manifesto, contato, menu aberto), não só links. As faixas
+  `.on-cobalt` e `.on-night` remapeiam os tokens de texto por dentro.
+- **Tipo:** serifada de display para títulos, com a palavra de apoio em itálico
+  (`*palavra*` nos textos, via `<Emph>`); sans para leitura; mono para rótulos.
+- **Segmentação:** cada seção abre com `[ 03 ] Experiência ——— 03 / 06`
+  (`SectionMark`) e as faixas se encontram em curvas (`.seam-top`).
+- **Menu:** índice em tela cheia que abre em círculo a partir do botão, com hora
+  local de Salvador; o cabeçalho mostra a seção atual e o progresso da página.
 
 ## Rodando
 
@@ -56,14 +71,14 @@ src/
   app/providers/          tema e idioma (contexto separado do provider por causa do fast refresh)
   components/
     arch/                 motor de diagramas de arquitetura
-    layout/               header, menu mobile, footer, toggles
+    layout/               header, menu em tela cheia, footer, toggles
     splash/               handoff da splash de index.html para o app
-    ui/                   GlassCard, AuroraBackground, Chip, Reveal, Screenshot...
+    ui/                   SectionMark, PillLink, Emph, Screenshot, Lightbox, Chip, Reveal...
   content/                TODO o texto do site, bilíngue e co-localizado
     architectures/        specs do Plune e do MyWedding
-  hooks/                  useInView, useMediaQuery, useLockBodyScroll, useAlert
+  hooks/                  useScrollProgress, useActiveSection, useClock, useInView, useLockBodyScroll...
   pages/                  HomePage e CvPage
-  sections/               Hero, About, TechStack, Experience, Products, Projects, Contact
+  sections/               Hero, ShowReel, Manifesto, About, TechStack, Experience, Products, Projects, Contact
   styles/                 tokens.css (cores dos dois temas) e glass.css (material)
 ```
 
@@ -91,8 +106,9 @@ o nó — com um teto de segurança caso alguma promessa nunca resolva.
 
 ## Capturas de tela
 
-Ficam em `public/products/<produto>/` e são referenciadas em `screenshots` no
-`src/content/products.ts`, com `width`/`height` reais para o slot reservar a
+Ficam em `public/products/<produto>/` e são declaradas em
+`src/content/screens.ts` (separado de `products.ts` para o showreel do topo não
+puxar os diagramas para o bundle inicial), com `width`/`height` reais para o slot reservar a
 caixa certa e nada pular quando a imagem carrega. Um slot sem captura mostra um
 placeholder na mesma proporção.
 

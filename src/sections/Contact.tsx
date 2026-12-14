@@ -1,11 +1,20 @@
 import { useRef, useState } from 'react'
 import emailjs from '@emailjs/browser'
-import { AlertTriangle, Check, Github, Linkedin, Loader2, Mail, Phone } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Check,
+  Github,
+  Linkedin,
+  Loader2,
+  Mail,
+  Phone,
+} from 'lucide-react'
 import { profile } from '@/content/profile'
 import { useT } from '@/app/providers/locale-context'
 import { useAlert } from '@/hooks/useAlert'
-import { GlassCard } from '@/components/ui/GlassCard'
-import { SectionHeading } from '@/components/ui/SectionHeading'
+import { SectionMark } from '@/components/ui/SectionMark'
+import { Emph } from '@/components/ui/Emph'
 import { Reveal } from '@/components/ui/Reveal'
 import { cn } from '@/lib/cn'
 
@@ -23,10 +32,12 @@ interface FormState {
 
 const EMPTY: FormState = { name: '', email: '', message: '' }
 
+// The form card sits on a cobalt band, where --ink is remapped to white; it
+// reads the page ink through --ink-page instead, set on the .on-cobalt band.
 const inputClass =
-  'mt-2 w-full rounded-xl border border-line/10 bg-surface/30 px-4 py-3 text-sm text-ink ' +
-  'placeholder:text-ink-subtle/70 transition focus:border-brand-400/50 focus:outline-none ' +
-  'focus:ring-2 focus:ring-brand-400/30'
+  'mt-2 w-full border-0 border-b border-[rgb(var(--ink-page)/0.18)] bg-transparent px-0 py-3 text-base ' +
+  'text-[rgb(var(--ink-page))] placeholder:text-[rgb(var(--ink-page-subtle)/0.8)] transition ' +
+  'focus:border-cobalt focus:outline-none focus:ring-0'
 
 export function Contact() {
   const t = useT()
@@ -110,145 +121,133 @@ export function Contact() {
   }
 
   return (
-    <section id="contato" className="section-rule scroll-mt-24 py-20 sm:py-28">
+    <section id="contato" className="on-cobalt seam-top relative pb-24 pt-20 sm:pb-32 sm:pt-28">
       <div className="section-shell">
-        <Reveal>
-          <SectionHeading
-            eyebrow={t({ pt: 'Contato', en: 'Contact' })}
-            title={t({
-              pt: 'Vamos conversar sobre o seu projeto',
-              en: 'Let us talk about your project',
-            })}
-            description={t({
-              pt: 'Aberto a oportunidades, freelas e trocas técnicas. Respondo pelo canal que for mais prático para você.',
-              en: 'Open to opportunities, freelance work and technical conversations. Reach me on whichever channel is easiest.',
-            })}
-          />
-        </Reveal>
+        <SectionMark id="contato" />
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-5">
-          <Reveal className="lg:col-span-2">
-            <GlassCard className="h-full px-6 py-7 sm:px-8">
-              <ul className="space-y-5">
-                {channels.map(({ Icon, label, value, href }) => (
-                  <li key={label}>
-                    <a
-                      href={href}
-                      target={href.startsWith('http') ? '_blank' : undefined}
-                      rel={href.startsWith('http') ? 'noreferrer noopener' : undefined}
-                      className="group flex items-center gap-4"
-                    >
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line/10 bg-surface/30 text-brand-400 transition group-hover:border-brand-400/40">
-                        <Icon size={17} />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block font-mono text-xs uppercase tracking-wide text-ink-subtle">
-                          {label}
-                        </span>
-                        <span className="block truncate text-sm text-ink transition group-hover:text-brand-400">
-                          {value}
-                        </span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+        <div className="mt-14 grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <h2 className="display text-[clamp(3.6rem,9vw,8.5rem)]">
+              <Emph text={t({ pt: 'Vamos *conversar*', en: 'Let’s *talk*' })} />
+            </h2>
+            <p className="mt-8 max-w-md text-pretty text-lg leading-relaxed text-ink-muted">
+              {t({
+                pt: 'Aberto a oportunidades, freelas e trocas técnicas. Respondo pelo canal que for mais prático para você.',
+                en: 'Open to opportunities, freelance work and technical conversations. Reach me on whichever channel is easiest.',
+              })}
+            </p>
 
-              <div className="mt-8 rounded-xl border border-line/10 bg-surface/20 p-4">
-                <p className="text-sm text-ink-muted">
-                  {t({
-                    pt: 'Também mantenho o Plune e o MyWedding no ar. Se quiser ver o produto antes de falar comigo, os dois estão linkados acima.',
-                    en: 'I also keep Plune and MyWedding running. If you would rather see the products before talking, both are linked above.',
-                  })}
-                </p>
-              </div>
-            </GlassCard>
-          </Reveal>
-
-          <Reveal delay={80} className="lg:col-span-3">
-            <GlassCard className="h-full px-6 py-7 sm:px-8">
-              <form ref={formRef} onSubmit={handleSubmit} noValidate={false}>
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="text-sm font-medium">{t({ pt: 'Nome', en: 'Name' })}</span>
-                    <input
-                      required
-                      type="text"
-                      name="name"
-                      autoComplete="name"
-                      value={form.name}
-                      onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                      placeholder={t({ pt: 'Seu nome', en: 'Your name' })}
-                      className={inputClass}
+            <ul className="mt-12 border-t border-on-cobalt/25">
+              {channels.map(({ Icon, label, value, href }) => (
+                <li key={label} className="border-b border-on-cobalt/25">
+                  <a
+                    href={href}
+                    target={href.startsWith('http') ? '_blank' : undefined}
+                    rel={href.startsWith('http') ? 'noreferrer noopener' : undefined}
+                    className="group flex items-center gap-4 py-4"
+                  >
+                    <Icon size={17} className="shrink-0 opacity-70" />
+                    <span className="kicker w-20 shrink-0 opacity-70">{label}</span>
+                    <span className="link-draw min-w-0 truncate">{value}</span>
+                    <ArrowUpRight
+                      size={16}
+                      className="ml-auto shrink-0 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
                     />
-                  </label>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-                  <label className="block">
-                    <span className="text-sm font-medium">{t({ pt: 'E-mail', en: 'Email' })}</span>
-                    <input
-                      required
-                      type="email"
-                      name="email"
-                      autoComplete="email"
-                      value={form.email}
-                      onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                      placeholder="voce@empresa.com"
-                      className={inputClass}
-                    />
-                  </label>
-                </div>
-
-                <label className="mt-5 block">
-                  <span className="text-sm font-medium">
-                    {t({ pt: 'Mensagem', en: 'Message' })}
-                  </span>
-                  <textarea
+          <Reveal className="lg:col-span-6">
+            <form
+              ref={formRef}
+              onSubmit={handleSubmit}
+              className="rounded-[2rem] bg-bg p-6 text-[rgb(var(--ink-page))] shadow-[0_40px_80px_-40px_rgb(var(--cobalt-ink)/0.8)] sm:p-10"
+            >
+              <p className="kicker text-[rgb(var(--ink-page-subtle))]">
+                {t({ pt: 'Mensagem direta', en: 'Direct message' })}
+              </p>
+              <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-sm font-medium">{t({ pt: 'Nome', en: 'Name' })}</span>
+                  <input
                     required
-                    name="message"
-                    rows={5}
-                    value={form.message}
-                    onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-                    placeholder={t({
-                      pt: 'Conte rapidamente o que você precisa.',
-                      en: 'Briefly, what do you need?',
-                    })}
-                    className={cn(inputClass, 'resize-y')}
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    value={form.name}
+                    onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder={t({ pt: 'Seu nome', en: 'Your name' })}
+                    className={inputClass}
                   />
                 </label>
 
-                <div className="mt-6 flex flex-wrap items-center gap-4">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-bg shadow-lg shadow-line/10 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {loading && <Loader2 size={16} className="animate-spin" />}
-                    {loading
-                      ? t({ pt: 'Enviando...', en: 'Sending...' })
-                      : t({ pt: 'Enviar mensagem', en: 'Send message' })}
-                  </button>
+                <label className="block">
+                  <span className="text-sm font-medium">{t({ pt: 'E-mail', en: 'Email' })}</span>
+                  <input
+                    required
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                    placeholder="voce@empresa.com"
+                    className={inputClass}
+                  />
+                </label>
+              </div>
 
-                  {/* Announced to screen readers as soon as it appears. */}
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className={cn(
-                      'inline-flex items-center gap-2 text-sm transition-opacity',
-                      alert.show ? 'opacity-100' : 'opacity-0',
-                      alert.type === 'danger' ? 'text-danger' : 'text-success',
+              <label className="mt-6 block">
+                <span className="text-sm font-medium">{t({ pt: 'Mensagem', en: 'Message' })}</span>
+                <textarea
+                  required
+                  name="message"
+                  rows={5}
+                  value={form.message}
+                  onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+                  placeholder={t({
+                    pt: 'Conte rapidamente o que você precisa.',
+                    en: 'Briefly, what do you need?',
+                  })}
+                  className={cn(inputClass, 'resize-y')}
+                />
+              </label>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="group inline-flex items-center gap-3 rounded-full bg-cobalt py-1.5 pl-5 pr-1.5 text-sm font-medium text-on-cobalt transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loading
+                    ? t({ pt: 'Enviando...', en: 'Sending...' })
+                    : t({ pt: 'Enviar mensagem', en: 'Send message' })}
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-on-cobalt text-cobalt">
+                    {loading ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : (
+                      <ArrowUpRight size={16} />
                     )}
-                  >
-                    {alert.show &&
-                      (alert.type === 'danger' ? (
-                        <AlertTriangle size={15} />
-                      ) : (
-                        <Check size={15} />
-                      ))}
-                    {alert.text}
-                  </p>
-                </div>
-              </form>
-            </GlassCard>
+                  </span>
+                </button>
+
+                {/* Announced to screen readers as soon as it appears. */}
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={cn(
+                    'inline-flex items-center gap-2 text-sm transition-opacity',
+                    alert.show ? 'opacity-100' : 'opacity-0',
+                    alert.type === 'danger' ? 'text-danger' : 'text-success',
+                  )}
+                >
+                  {alert.show &&
+                    (alert.type === 'danger' ? <AlertTriangle size={15} /> : <Check size={15} />)}
+                  {alert.text}
+                </p>
+              </div>
+            </form>
           </Reveal>
         </div>
       </div>

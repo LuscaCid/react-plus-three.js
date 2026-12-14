@@ -17,8 +17,8 @@ export const profile = {
     en: 'Open to new projects',
   } satisfies Localized,
   headline: {
-    pt: 'Construo produtos de ponta a ponta — da interface à infraestrutura.',
-    en: 'I build products end to end — from the interface to the infrastructure.',
+    pt: 'Construo produtos de *ponta a ponta*, da interface à infraestrutura.',
+    en: 'I build products *end to end*, from the interface to the infrastructure.',
   } satisfies Localized,
   tagline: {
     pt: 'Desenvolvedor full stack em Salvador. Trabalho com Angular e .NET no dia a dia, React e Python em produto, e mantenho dois SaaS multi-tenant meus rodando em produção — com a arquitetura, o deploy e o suporte por minha conta.',
@@ -58,15 +58,60 @@ export const profile = {
 } as const
 
 export interface NavItem {
+  /** Element id of the section, without the hash. */
+  id: string
   href: string
   label: Localized
+  /** One line shown next to the link in the open menu. */
+  hint: Localized
 }
 
 export const navItems: NavItem[] = [
-  { href: '#sobre', label: { pt: 'Sobre', en: 'About' } },
-  { href: '#stack', label: { pt: 'Stack', en: 'Stack' } },
-  { href: '#experiencia', label: { pt: 'Experiência', en: 'Experience' } },
-  { href: '#produtos', label: { pt: 'Produtos', en: 'Products' } },
-  { href: '#projetos', label: { pt: 'Projetos', en: 'Projects' } },
-  { href: '#contato', label: { pt: 'Contato', en: 'Contact' } },
+  {
+    id: 'sobre',
+    href: '#sobre',
+    label: { pt: 'Sobre', en: 'About' },
+    hint: { pt: 'quem eu sou e como eu trabalho', en: 'who I am and how I work' },
+  },
+  {
+    id: 'stack',
+    href: '#stack',
+    label: { pt: 'Stack', en: 'Stack' },
+    hint: { pt: 'o que eu uso de verdade', en: 'what I actually use' },
+  },
+  {
+    id: 'experiencia',
+    href: '#experiencia',
+    label: { pt: 'Experiência', en: 'Experience' },
+    hint: { pt: 'onde eu trabalhei', en: 'where I have worked' },
+  },
+  {
+    id: 'produtos',
+    href: '#produtos',
+    label: { pt: 'Produtos', en: 'Products' },
+    hint: { pt: 'Plune e MyWedding, no ar', en: 'Plune and MyWedding, live' },
+  },
+  {
+    id: 'projetos',
+    href: '#projetos',
+    label: { pt: 'Projetos', en: 'Projects' },
+    hint: { pt: 'outros sistemas que entreguei', en: 'other systems I shipped' },
+  },
+  {
+    id: 'contato',
+    href: '#contato',
+    label: { pt: 'Contato', en: 'Contact' },
+    hint: { pt: 'vamos conversar', en: 'let us talk' },
+  },
 ]
+
+/** Two-digit position of a section in the menu, e.g. "03". */
+export const sectionNumber = (id: string) =>
+  String(navItems.findIndex((item) => item.id === id) + 1).padStart(2, '0')
+
+export const sectionTotal = String(navItems.length).padStart(2, '0')
+
+export const manifesto: Localized = {
+  pt: 'Software bom é o que continua fazendo sentido seis meses depois. Eu desenho, construo e mantenho no ar, da interface à infraestrutura, e respondo pelo que entreguei.',
+  en: 'Good software is the kind that still makes sense six months later. I design it, build it and keep it running, from the interface to the infrastructure, and I answer for what I ship.',
+}

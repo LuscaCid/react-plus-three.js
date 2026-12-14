@@ -2,17 +2,10 @@ import type { ArchitectureSpec, Localized } from '@/lib/types'
 import type { TechItem } from './tech'
 import { pluneArchitecture } from './architectures/plune'
 import { myweddingArchitecture } from './architectures/mywedding'
+import { myweddingScreens, pluneScreens } from './screens'
+import type { ProductScreenshot } from './screens'
 
-export interface ProductScreenshot {
-  /** Path under public/, e.g. /products/plune/editor.webp */
-  src: string
-  alt: Localized
-  /** Shown in the window chrome above the image. */
-  label: Localized
-  /** Intrinsic size, so the slot reserves the right box and nothing shifts. */
-  width: number
-  height: number
-}
+export type { ProductScreenshot }
 
 export interface ProductFeature {
   title: Localized
@@ -88,7 +81,10 @@ export const products: Product[] = [
         ],
       },
       {
-        title: { pt: 'Formulários que são um produto à parte', en: 'Forms that are a product of their own' },
+        title: {
+          pt: 'Formulários que são um produto à parte',
+          en: 'Forms that are a product of their own',
+        },
         body: {
           pt: 'Nove tipos de campo, incluindo referência, que é uma chave estrangeira para os registros de outro formulário. Master e detail para casos de cabeçalho e itens. Cinco tipos de validação, incluindo obrigatoriedade condicional e unicidade com escopo. Campos computados são recalculados no servidor, então um cliente adulterado não dita o valor gravado.',
           en: 'Nine field types, including reference, which is a foreign key to another form records. Master and detail for header-and-items cases. Five validation kinds, including conditional requirement and scoped uniqueness. Computed fields are recalculated server-side, so a tampered client cannot dictate the stored value.',
@@ -110,34 +106,7 @@ export const products: Product[] = [
       },
     ],
     architecture: pluneArchitecture,
-    screenshots: [
-      {
-        src: '/products/plune/plune-diag.webp',
-        label: {
-          pt: 'plune.app.br · editor de fluxo',
-          en: 'plune.app.br · flow editor',
-        },
-        alt: {
-          pt: 'Editor de fluxo do Plune: um canvas com os nós de formulário, regras condicionais, mensagem de chat, e-mail, aprovadores e agendamento ligados entre si.',
-          en: 'Plune flow editor: a canvas with form, conditional rule, chat message, email, approvers and schedule nodes wired together.',
-        },
-        width: 1600,
-        height: 758,
-      },
-      {
-        src: '/products/plune/plune-nocode-form.webp',
-        label: {
-          pt: 'plune.app.br · construtor de formulários',
-          en: 'plune.app.br · form builder',
-        },
-        alt: {
-          pt: 'Construtor de formulários do Plune, com seções arrastáveis, campos de texto, número, e-mail, seleção múltipla e a configuração do código de cada registro.',
-          en: 'Plune form builder, with draggable sections, text, number, email and multiple-choice fields, and the per-record code configuration.',
-        },
-        width: 1600,
-        height: 760,
-      },
-    ],
+    screenshots: pluneScreens,
     screenshotRatio: '1600 / 758',
   },
   {
@@ -196,34 +165,7 @@ export const products: Product[] = [
       },
     ],
     architecture: myweddingArchitecture,
-    screenshots: [
-      {
-        src: '/products/mywedding/mywedding-preview.webp',
-        label: {
-          pt: 'mywedding.app.br · site do casal',
-          en: 'mywedding.app.br · couple site',
-        },
-        alt: {
-          pt: 'Preview do site de um casal no MyWedding: capa com save the date, contagem regressiva, foto do casal e os botões de confirmar presença e ver o evento.',
-          en: 'Preview of a couple site in MyWedding: save-the-date cover, countdown, the couple photo and the buttons to confirm attendance and see the event.',
-        },
-        width: 1600,
-        height: 759,
-      },
-      {
-        src: '/products/mywedding/mywedding-dashboard.webp',
-        label: {
-          pt: 'mywedding.app.br · painel dos noivos',
-          en: 'mywedding.app.br · couple dashboard',
-        },
-        alt: {
-          pt: 'Painel dos noivos no MyWedding: status de publicação com o número da versão, data do casamento, contadores de convidados e confirmações, e o gráfico de respostas de RSVP.',
-          en: 'MyWedding couple dashboard: publication status with the version number, wedding date, guest and confirmation counters, and the RSVP response chart.',
-        },
-        width: 1600,
-        height: 755,
-      },
-    ],
+    screenshots: myweddingScreens,
     screenshotRatio: '1600 / 757',
   },
 ]

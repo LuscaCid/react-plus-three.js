@@ -11,7 +11,7 @@
     />
     <link rel="canonical" href="https://lucascid.com.br/" />
     <meta name="author" content="Lucas Cid" />
-    <meta name="theme-color" content="#f6f7fc" />
+    <meta name="theme-color" content="#f4f5f9" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lucas Cid" />
@@ -32,13 +32,6 @@
 
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    />
 
     <script type="application/ld+json">
       {
@@ -89,7 +82,7 @@
                 : 'light'
           document.documentElement.setAttribute('data-theme', resolved)
           var meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.setAttribute('content', resolved === 'dark' ? '#08090f' : '#f6f7fc')
+          if (meta) meta.setAttribute('content', resolved === 'dark' ? '#090a12' : '#f4f5f9')
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'dark')
         }
@@ -100,13 +93,13 @@
          downloads. It must not depend on any stylesheet that ships with JS. -->
     <style>
       :root {
-        --splash-bg: #f6f7fc;
-        --splash-ink: #12131c;
+        --splash-bg: #f4f5f9;
+        --splash-ink: #0d0f1c;
         --splash-track: rgba(15, 18, 40, 0.1);
       }
       :root[data-theme='dark'] {
-        --splash-bg: #08090f;
-        --splash-ink: #e9eaf2;
+        --splash-bg: #090a12;
+        --splash-ink: #eceef7;
         --splash-track: rgba(255, 255, 255, 0.12);
       }
       html,
@@ -136,13 +129,17 @@
         pointer-events: none;
       }
       #splash .mark {
-        font-size: 42px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        background: linear-gradient(120deg, #4f6df5, #8b5cf6);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 999px;
+        background: #3454f5;
+        color: #f4f6ff;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 28px;
+        letter-spacing: -0.02em;
       }
       #splash .track {
         position: relative;
@@ -157,7 +154,7 @@
         inset: 0;
         width: 40%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #4f6df5, #8b5cf6);
+        background: #3454f5;
         animation: splash-slide 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite;
       }
       #splash .label {

@@ -30,12 +30,22 @@ export default {
           600: rgb('accent-600'),
         },
         beam: rgb('beam'),
+        cobalt: {
+          DEFAULT: rgb('cobalt'),
+          deep: rgb('cobalt-deep'),
+          ink: rgb('cobalt-ink'),
+        },
+        'on-cobalt': rgb('on-cobalt'),
+        night: rgb('night'),
+        'on-night': rgb('on-night'),
+        'paper-2': rgb('paper-2'),
         success: rgb('success'),
         danger: rgb('danger'),
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans: ['"Geist Variable"', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'],
+        display: ['"Instrument Serif"', 'ui-serif', 'Georgia', 'serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderRadius: {
         glass: '1rem',
@@ -68,6 +78,13 @@ export default {
           from: { opacity: '0', transform: 'translateY(14px)' },
           to: { opacity: '1', transform: 'none' },
         },
+        'rise-in': {
+          from: { transform: 'translateY(105%)' },
+          to: { transform: 'none' },
+        },
+        marquee: {
+          to: { transform: 'translateX(-50%)' },
+        },
       },
       animation: {
         'aurora-a': 'aurora-a 34s ease-in-out infinite',
@@ -76,6 +93,8 @@ export default {
         shimmer: 'shimmer 1.5s ease-in-out infinite',
         'flow-dash': 'flow-dash 1s linear infinite',
         'fade-up': 'fade-up 0.5s cubic-bezier(0.22,1,0.36,1) both',
+        'rise-in': 'rise-in 1.1s cubic-bezier(0.16,1,0.3,1) both',
+        marquee: 'marquee 48s linear infinite',
       },
     },
   },

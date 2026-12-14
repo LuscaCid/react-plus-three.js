@@ -1,164 +1,283 @@
-import { ArrowUpRight, Network } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { Network } from 'lucide-react'
 import { products, pluneFlowExample } from '@/content/products'
+import type { Product, ProductScreenshot } from '@/content/products'
 import { useT } from '@/app/providers/locale-context'
-import { GlassCard } from '@/components/ui/GlassCard'
-import { SectionHeading } from '@/components/ui/SectionHeading'
+import { useScrollProgress } from '@/hooks/useScrollProgress'
 import { Reveal } from '@/components/ui/Reveal'
+import { SectionMark } from '@/components/ui/SectionMark'
+import { Emph } from '@/components/ui/Emph'
 import { Chip } from '@/components/ui/Chip'
+import { PillLink } from '@/components/ui/PillLink'
 import { Screenshot } from '@/components/ui/Screenshot'
+import { Lightbox } from '@/components/ui/Lightbox'
 import { ArchitectureDiagram } from '@/components/arch/ArchitectureDiagram'
+import { cn } from '@/lib/cn'
 
-export function Products() {
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** The captures of one product as a deck: each one sticks a little lower than
+ *  the previous and slides over it, the covered ones settle back. A sticky
+ *  side column counts along and names the screen in view. */
+function PrintDeck({
+  product,
+  onZoom,
+}: {
+  product: Product
+  onZoom: (shot: ProductScreenshot) => void
+}) {
+  const t = useT()
+  const shots = product.screenshots
+  const count = Math.max(shots.length, 1)
+  const [active, setActive] = useState(0)
+  const ref = useScrollProgress<HTMLDivElement>({
+    mode: 'pin',
+    onProgress: (p) => setActive(Math.min(count - 1, Math.floor(p * count * 0.999))),
+  })
+
+  return (
+    <div
+      ref={ref}
+      className="relative grid gap-10 lg:grid-cols-12"
+      style={{ '--n': count } as CSSProperties}
+    >
+      <div className="lg:col-span-4">
+        <div className="lg:sticky lg:top-28">
+          <p className="kicker text-ink-subtle">{t({ pt: 'Telas reais', en: 'Real screens' })}</p>
+          <p className="display mt-3 text-7xl tabular-nums">
+            <span className="text-brand-500">{pad(active + 1)}</span>
+            <span className="text-ink-subtle/50"> / {pad(shots.length)}</span>
+          </p>
+          <ol className="mt-8 space-y-4 border-l border-line/15">
+            {shots.map((shot, index) => (
+              <li
+                key={shot.src}
+                className={cn(
+                  '-ml-px border-l-2 pl-5 transition-colors duration-500',
+                  index === active
+                    ? 'border-cobalt text-ink'
+                    : 'border-transparent text-ink-subtle',
+                )}
+              >
+                <p className="kicker">{t(shot.label)}</p>
+                <p
+                  className={cn(
+                    'mt-2 text-sm leading-relaxed transition-[opacity] duration-500',
+                    index === active ? 'opacity-100' : 'opacity-50',
+                  )}
+                >
+                  {t(shot.alt)}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="kicker mt-8 hidden text-ink-subtle lg:block">
+            {t({ pt: 'Clique na tela para ampliar', en: 'Click a screen to enlarge' })}
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-8 lg:col-span-8 lg:space-y-[22vh] lg:pb-[8vh]">
+        {(shots.length > 0 ? shots : [undefined]).map((shot, index) => (
+          <div
+            key={shot?.src ?? index}
+            className="lg:sticky"
+            style={
+              {
+                top: `calc(7rem + ${index * 1.75}rem)`,
+                // How much the next card has slid over this one, 0..1.
+                '--c': `clamp(0, var(--p, 0) * var(--n) - ${index} - 0.35, 1)`,
+              } as CSSProperties
+            }
+          >
+            <div className="origin-top transition-[filter] lg:[filter:brightness(calc(1_-_var(--c)*0.35))] lg:[transform:scale(calc(1_-_var(--c)*0.06))]">
+              <Screenshot
+                shot={shot}
+                ratio={product.screenshotRatio}
+                fallbackLabel={product.domain}
+                onZoom={shot ? () => onZoom(shot) : undefined}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ProductChapter({
+  product,
+  index,
+  onZoom,
+}: {
+  product: Product
+  index: number
+  onZoom: (shot: ProductScreenshot) => void
+}) {
   const t = useT()
 
   return (
-    <section id="produtos" className="section-rule scroll-mt-24 py-20 sm:py-28">
+    <article className="border-t border-line/20 pt-12 sm:pt-16">
+      <Reveal as="header" className="grid gap-8 lg:grid-cols-12">
+        <span
+          aria-hidden
+          className="display text-[clamp(6rem,13vw,11rem)] text-transparent [-webkit-text-stroke:1.5px_rgb(var(--brand-500))] lg:col-span-3"
+        >
+          {pad(index + 1)}
+        </span>
+        <div className="lg:col-span-9">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="kicker inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1.5 text-success">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" />
+              {t(product.status)}
+            </span>
+            <span className="kicker text-ink-subtle">SaaS · multi-tenant</span>
+          </div>
+          <h3 className="display mt-5 text-[clamp(3.6rem,8vw,7.5rem)]">{product.name}</h3>
+          <p className="display mt-3 max-w-3xl text-balance text-[clamp(1.6rem,2.6vw,2.3rem)] italic leading-tight text-ink-muted">
+            {t(product.tagline)}
+          </p>
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+            <p className="max-w-2xl text-pretty leading-relaxed text-ink-muted">
+              {t(product.description)}
+            </p>
+            <PillLink href={product.href} target="_blank" rel="noreferrer noopener" tone="ink">
+              {product.domain}
+            </PillLink>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {product.tech.map((tech) => (
+              <Chip key={tech.label} label={tech.label} slug={tech.slug} />
+            ))}
+          </div>
+        </div>
+      </Reveal>
+
+      <div className="mt-16 sm:mt-24">
+        <PrintDeck product={product} onZoom={onZoom} />
+      </div>
+
+      <ol className="mt-20 grid gap-x-10 gap-y-12 md:grid-cols-2">
+        {product.features.map((feature, featureIndex) => (
+          <Reveal
+            as="li"
+            key={feature.title.en}
+            delay={(featureIndex % 2) * 70}
+            className="border-t border-line/20 pt-6"
+          >
+            <div className="flex items-baseline gap-4">
+              <span className="kicker text-brand-500">{pad(featureIndex + 1)}</span>
+              <h4 className="display text-3xl leading-tight">{t(feature.title)}</h4>
+            </div>
+            <p className="mt-4 text-pretty leading-relaxed text-ink-muted">{t(feature.body)}</p>
+            {feature.chips && (
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {feature.chips.map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-md bg-paper-2 px-2 py-1 font-mono text-[0.68rem] text-ink-muted"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            )}
+          </Reveal>
+        ))}
+      </ol>
+
+      <div className="mt-20 rounded-[2rem] bg-paper-2 p-4 sm:p-8 lg:p-10">
+        {product.id === 'plune' && (
+          <div className="mb-14">
+            <h4 className="kicker flex items-center gap-2 text-ink-subtle">
+              <Network size={14} className="text-brand-500" />
+              {t({ pt: 'Como um fluxo se parece', en: 'What a flow looks like' })}
+            </h4>
+            <div className="mt-5">
+              <ArchitectureDiagram spec={pluneFlowExample} showViews={false} />
+            </div>
+          </div>
+        )}
+
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
+          <h4 className="display text-4xl sm:text-5xl lg:col-span-6">
+            <Emph
+              text={t({ pt: 'A *arquitetura*, por dentro', en: 'The *architecture*, inside' })}
+            />
+          </h4>
+          <p className="text-pretty text-sm leading-relaxed text-ink-muted lg:col-span-6">
+            {t({
+              pt: 'Escolha uma visão e clique nos blocos. O diagrama não inventa camadas: o que não está aqui, não existe no sistema.',
+              en: 'Pick a view and click the blocks. The diagram invents nothing: whatever is missing here does not exist in the system.',
+            })}
+          </p>
+        </div>
+        <div className="mt-8">
+          <ArchitectureDiagram spec={product.architecture} />
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export function Products() {
+  const t = useT()
+  const [zoomed, setZoomed] = useState<ProductScreenshot | null>(null)
+  const closeZoom = useCallback(() => setZoomed(null), [])
+
+  return (
+    <section id="produtos" className="relative bg-bg py-24 sm:py-32">
       <div className="section-shell">
-        <Reveal>
-          <SectionHeading
-            eyebrow={t({ pt: 'Produtos', en: 'Products' })}
-            title={t({
-              pt: 'Dois SaaS que eu construí e mantenho no ar',
-              en: 'Two SaaS products I built and keep running',
+        <SectionMark id="produtos" />
+
+        <div className="mt-14 grid gap-8 lg:grid-cols-12">
+          <h2 className="display text-[clamp(3rem,6.4vw,6rem)] lg:col-span-8">
+            <Emph
+              text={t({
+                pt: 'Dois SaaS que eu construí e *mantenho no ar*',
+                en: 'Two SaaS products I built and *keep running*',
+              })}
+            />
+          </h2>
+          <p className="self-end text-pretty leading-relaxed text-ink-muted lg:col-span-4">
+            {t({
+              pt: 'Não são protótipos. Os dois têm assinantes, domínio próprio, isolamento por tenant e deploy que eu mesmo opero. Os diagramas descrevem os sistemas como eles são hoje, no código.',
+              en: 'These are not prototypes. Both have subscribers, their own domain, tenant isolation and a deployment I operate myself. The diagrams describe the systems as they actually are in the code today.',
             })}
-            description={t({
-              pt: 'Não são protótipos. Os dois têm assinantes, domínio próprio, isolamento por tenant e deploy que eu mesmo opero. Os diagramas abaixo descrevem os sistemas como eles são hoje, no código.',
-              en: 'These are not prototypes. Both have subscribers, their own domain, tenant isolation and a deployment I operate myself. The diagrams below describe the systems as they actually are in the code today.',
-            })}
-          />
-        </Reveal>
+          </p>
+        </div>
 
-        <div className="mt-14 space-y-20">
-          {products.map((product) => (
-            <Reveal key={product.id}>
-              <article>
-                <GlassCard
-                  variant="strong"
-                  className="overflow-hidden rounded-glass-lg px-6 py-8 sm:px-10 sm:py-10"
-                >
-                  <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="text-3xl font-semibold tracking-tight">{product.name}</h3>
-                        <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 font-mono text-[0.65rem] uppercase tracking-wide text-success">
-                          {t(product.status)}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-lg text-ink-muted">{t(product.tagline)}</p>
-                    </div>
-
-                    <a
-                      href={product.href}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex items-center gap-2 rounded-full border border-line/10 bg-surface/40 px-4 py-2 font-mono text-sm text-ink transition hover:border-brand-400/50 hover:text-brand-400"
-                    >
-                      {product.domain}
-                      <ArrowUpRight size={15} />
-                    </a>
-                  </header>
-
-                  <p className="mt-6 max-w-3xl text-pretty leading-relaxed text-ink-muted">
-                    {t(product.description)}
-                  </p>
-
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {product.tech.map((tech) => (
-                      <Chip key={tech.label} label={tech.label} slug={tech.slug} />
-                    ))}
-                  </div>
-
-                  {/* Full width, not side by side: these are dense application
-                      UIs, and at half width they read as texture rather than as
-                      a product. Two slots always render, so the placeholders
-                      hold the same box until the captures land. */}
-                  <div className="mt-10 grid gap-5">
-                    {[0, 1].map((index) => (
-                      <Screenshot
-                        key={index}
-                        shot={product.screenshots[index]}
-                        ratio={product.screenshotRatio}
-                        fallbackLabel={product.domain}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="mt-10 grid gap-5 md:grid-cols-2">
-                    {product.features.map((feature) => (
-                      <div
-                        key={feature.title.en}
-                        className="rounded-glass border border-line/10 bg-surface/20 p-5"
-                      >
-                        <h4 className="font-medium">{t(feature.title)}</h4>
-                        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                          {t(feature.body)}
-                        </p>
-                        {feature.chips && (
-                          <div className="mt-4 flex flex-wrap gap-1.5">
-                            {feature.chips.map((chip) => (
-                              <span
-                                key={chip}
-                                className="rounded-full border border-line/10 bg-surface/40 px-2 py-0.5 font-mono text-[0.65rem] text-ink-subtle"
-                              >
-                                {chip}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {product.id === 'plune' && (
-                    <div className="mt-10">
-                      <h4 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-subtle">
-                        <Network size={15} className="text-accent-400" />
-                        {t({ pt: 'Como um fluxo se parece', en: 'What a flow looks like' })}
-                      </h4>
-                      <div className="mt-4">
-                        <ArchitectureDiagram spec={pluneFlowExample} showViews={false} />
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="mt-12">
-                    <h4 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-subtle">
-                      <Network size={15} className="text-brand-400" />
-                      {t({ pt: 'Arquitetura', en: 'Architecture' })}
-                    </h4>
-                    <p className="mt-2 max-w-3xl text-sm text-ink-muted">
-                      {t({
-                        pt: 'Escolha uma visão e clique nos blocos. O diagrama não inventa camadas: o que não está aqui, não existe no sistema.',
-                        en: 'Pick a view and click the blocks. The diagram invents nothing: whatever is missing here does not exist in the system.',
-                      })}
-                    </p>
-                    <div className="mt-5">
-                      <ArchitectureDiagram spec={product.architecture} />
-                    </div>
-                  </div>
-                </GlassCard>
-              </article>
-            </Reveal>
+        <div className="mt-20 space-y-28 sm:space-y-36">
+          {products.map((product, index) => (
+            <ProductChapter key={product.id} product={product} index={index} onZoom={setZoomed} />
           ))}
         </div>
 
-        <Reveal className="mt-14">
-          <GlassCard className="px-6 py-7 sm:px-8">
-            <h3 className="text-lg font-semibold">
-              {t({
-                pt: 'O detalhe que amarra os dois',
-                en: 'The detail that ties both together',
-              })}
-            </h3>
-            <p className="mt-3 max-w-3xl text-pretty leading-relaxed text-ink-muted">
-              {t({
-                pt: 'Os dois produtos rodam na mesma VM, e os dois aceitam qualquer Host de propósito, porque cada cliente tem seu subdomínio. Isso significa que ambos disputavam a porta 443 e um respondia pelo domínio do outro. A solução foi um proxy de borda em Nginx fazendo roteamento layer 4 por SNI: ele lê o nome do servidor no ClientHello e encaminha o TCP bruto para o container certo, sem terminar TLS e sem guardar chave nenhuma.',
-                en: 'Both products run on the same VM, and both accept any Host by design, because every customer gets a subdomain. That meant both were fighting over port 443 and one would answer for the other domain. The fix was an Nginx edge proxy doing layer-4 SNI routing: it reads the server name from the ClientHello and forwards raw TCP to the right container, never terminating TLS and holding no private key.',
-              })}
+        <Reveal className="on-cobalt mt-28 overflow-hidden rounded-[2rem] px-6 py-12 sm:px-12 sm:py-16">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <p className="kicker opacity-80 lg:col-span-3">
+              {t({ pt: 'O detalhe que amarra os dois', en: 'The detail that ties both' })}
             </p>
-          </GlassCard>
+            <div className="lg:col-span-9">
+              <p className="display text-balance text-[clamp(2rem,3.6vw,3.2rem)] leading-[1.05]">
+                {t({
+                  pt: 'Os dois rodam na mesma VM, na mesma porta 443, sem um responder pelo domínio do outro.',
+                  en: 'Both run on the same VM, on the same port 443, without one answering for the other’s domain.',
+                })}
+              </p>
+              <p className="mt-6 max-w-3xl text-pretty leading-relaxed text-ink-muted">
+                {t({
+                  pt: 'Cada cliente tem seu subdomínio, então os dois aceitam qualquer Host de propósito. A solução foi um proxy de borda em Nginx fazendo roteamento layer 4 por SNI: ele lê o nome do servidor no ClientHello e encaminha o TCP bruto para o container certo, sem terminar TLS e sem guardar chave nenhuma.',
+                  en: 'Every customer gets a subdomain, so both accept any Host by design. The fix was an Nginx edge proxy doing layer-4 SNI routing: it reads the server name from the ClientHello and forwards raw TCP to the right container, never terminating TLS and holding no private key.',
+                })}
+              </p>
+            </div>
+          </div>
         </Reveal>
       </div>
+
+      <Lightbox shot={zoomed} onClose={closeZoom} />
     </section>
   )
 }

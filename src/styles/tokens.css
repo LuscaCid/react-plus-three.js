@@ -2,117 +2,127 @@
    Design tokens.
    Colors live as bare RGB channels so a single Tailwind utility works in both
    themes (see tailwind.config.ts) with no `dark:` variant anywhere.
-   Composite values (glass surfaces, shadows, rules) are full color functions
-   because their alpha is part of the material, not a utility modifier.
 
-   The palette is monochromatic: `brand` and `accent` are two steps of the same
-   cool-grey hue, not two different colours. They keep their names so every
-   call site stays put, and so ramps that need to stay distinguishable - the
-   architecture diagram edges, for one - still have two tones to work with.
+   The palette is cool neutrals plus one loud colour: cobalt. Cobalt is not a
+   highlight sprinkled on cards - it owns whole bands of the page (manifesto,
+   contact, the open menu), so the site reads as "blue and paper" rather than
+   "grey with a blue link". `accent` is a desaturated step of the same hue, kept
+   so ramps that need two tones (the diagram edges) still have them.
+
+   `--cobalt*` and `--on-cobalt` do not change between themes: a cobalt band
+   is the same band in light and dark, only the paper around it flips.
    --------------------------------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
-  /* Width of the content column. The frame lines are drawn on its edges, so
-     Tailwind reads this same value for `max-w-content`. */
-  --content-w: 72rem;
+  --content-w: 78rem;
+
+  /* Fixed brand colour, theme independent */
+  --cobalt: 52 84 245;
+  --cobalt-deep: 30 52 196;
+  --cobalt-ink: 14 22 92;
+  --on-cobalt: 244 246 255;
 
   /* ---- Light theme ---- */
+  --brand-300: 160 178 255;
+  --brand-400: 92 120 255;
+  --brand-500: 52 84 245;
+  --brand-600: 34 60 214;
 
-  /* Primary neutral ramp */
-  --brand-300: 168 172 184;
-  --brand-400: 118 123 138;
-  --brand-500: 74 79 94;
-  --brand-600: 44 48 60;
+  --accent-300: 196 203 232;
+  --accent-400: 132 144 196;
+  --accent-500: 88 100 160;
+  --accent-600: 58 68 124;
 
-  /* Secondary neutral ramp: same hue, one step lighter */
-  --accent-300: 196 199 208;
-  --accent-400: 152 156 168;
-  --accent-500: 104 109 124;
-  --accent-600: 68 72 86;
-
-  /* Highlight, used sparingly: diagram edges and small details */
-  --beam: 138 143 158;
+  --beam: 52 84 245;
 
   --success: 21 128 61;
   --danger: 190 28 44;
 
-  --bg: 246 247 250;
+  --bg: 244 245 249;
   --bg-elev: 255 255 255;
   --surface: 255 255 255;
+  --paper-2: 233 236 245;
   --line: 15 18 40;
   --line-strong: 15 18 40;
-  --ink: 18 19 28;
-  --ink-muted: 78 82 108;
-  --ink-subtle: 116 120 146;
+  --ink: 13 15 28;
+  --ink-muted: 72 77 102;
+  --ink-subtle: 112 117 142;
+  /* Page ink that survives the band remaps in .on-cobalt / .on-night. */
+  --ink-page: 13 15 28;
+  --ink-page-subtle: 112 117 142;
 
-  /* Structural hairlines: the full-width / full-height page rules. */
-  --rule: rgb(15 18 40 / 0.1);
-  --rule-strong: rgb(15 18 40 / 0.16);
+  /* The "night" band: dark in both themes, a shade deeper in dark mode. */
+  --night: 13 15 28;
+  --on-night: 236 238 247;
 
-  --glass-bg-1: rgb(255 255 255 / 0.82);
-  --glass-bg-2: rgb(255 255 255 / 0.62);
+  --rule: rgb(15 18 40 / 0.12);
+  --rule-strong: rgb(15 18 40 / 0.2);
+
+  --glass-bg-1: rgb(255 255 255 / 0.86);
+  --glass-bg-2: rgb(255 255 255 / 0.66);
   --glass-solid-1: rgb(252 252 255);
   --glass-solid-2: rgb(244 245 251);
   --glass-border: rgb(15 18 40 / 0.1);
   --glass-sheen: rgb(255 255 255 / 0.9);
   --glass-shadow: 0 18px 50px -26px rgb(15 18 40 / 0.4);
   --glass-shadow-hover: 0 26px 64px -28px rgb(15 18 40 / 0.3);
+  --glass-glow: 52 84 245;
+  --glow-strength: 0.08;
 
-  /* On a near-white surface a bright specular reads as nothing, so the
-     pointer highlight is a faint darkening instead. */
-  --glass-glow: 15 18 40;
-  --glow-strength: 0.07;
-
-  --aurora-opacity: 0.26;
-  --grain-opacity: 0.035;
+  --aurora-opacity: 0;
+  --grain-opacity: 0.045;
 }
 
 /* Fallback for a viewer whose JS never ran: honour the OS preference,
-   but never fight an explicit light choice. */
+   but never fight an explicit light choice. Mirrors the block below. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --brand-300: 222 224 232;
-    --brand-400: 176 180 194;
-    --brand-500: 126 131 146;
-    --brand-600: 92 97 112;
+    --brand-300: 176 192 255;
+    --brand-400: 122 146 255;
+    --brand-500: 88 116 255;
+    --brand-600: 64 94 245;
 
-    --accent-300: 198 201 212;
-    --accent-400: 146 150 165;
-    --accent-500: 100 105 120;
-    --accent-600: 72 77 92;
+    --accent-300: 186 194 226;
+    --accent-400: 140 152 204;
+    --accent-500: 100 112 170;
+    --accent-600: 72 82 138;
 
-    --beam: 158 163 178;
+    --beam: 122 146 255;
 
-    --bg: 8 9 15;
-    --bg-elev: 13 15 23;
-    --surface: 20 22 34;
+    --bg: 9 10 18;
+    --bg-elev: 15 17 28;
+    --surface: 21 24 38;
+    --paper-2: 17 19 31;
     --line: 255 255 255;
     --line-strong: 255 255 255;
-    --ink: 233 234 242;
-    --ink-muted: 162 166 188;
-    --ink-subtle: 122 126 148;
+    --ink: 236 238 247;
+    --ink-muted: 166 171 196;
+    --ink-subtle: 124 129 154;
+    --ink-page: 236 238 247;
+    --ink-page-subtle: 124 129 154;
+
+    --night: 4 5 10;
+    --on-night: 236 238 247;
 
     --rule: rgb(255 255 255 / 0.11);
-    --rule-strong: rgb(255 255 255 / 0.18);
+    --rule-strong: rgb(255 255 255 / 0.2);
 
-    --glass-bg-1: rgb(26 29 44 / 0.76);
-    --glass-bg-2: rgb(15 17 27 / 0.6);
-    --glass-solid-1: rgb(22 25 38);
-    --glass-solid-2: rgb(14 16 25);
+    --glass-bg-1: rgb(24 27 44 / 0.8);
+    --glass-bg-2: rgb(14 16 27 / 0.64);
+    --glass-solid-1: rgb(22 25 40);
+    --glass-solid-2: rgb(14 16 26);
     --glass-border: rgb(255 255 255 / 0.1);
-    --glass-sheen: rgb(255 255 255 / 0.14);
+    --glass-sheen: rgb(255 255 255 / 0.12);
     --glass-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.8);
     --glass-shadow-hover: 0 30px 70px -30px rgb(0 0 0 / 0.9);
-
-    --glass-glow: 255 255 255;
+    --glass-glow: 122 146 255;
     --glow-strength: 0.16;
 
-    --aurora-opacity: 0.22;
-    --grain-opacity: 0.05;
+    --grain-opacity: 0.06;
   }
 }
 
@@ -121,42 +131,46 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --brand-300: 222 224 232;
-  --brand-400: 176 180 194;
-  --brand-500: 126 131 146;
-  --brand-600: 92 97 112;
+  --brand-300: 176 192 255;
+  --brand-400: 122 146 255;
+  --brand-500: 88 116 255;
+  --brand-600: 64 94 245;
 
-  --accent-300: 198 201 212;
-  --accent-400: 146 150 165;
-  --accent-500: 100 105 120;
-  --accent-600: 72 77 92;
+  --accent-300: 186 194 226;
+  --accent-400: 140 152 204;
+  --accent-500: 100 112 170;
+  --accent-600: 72 82 138;
 
-  --beam: 158 163 178;
+  --beam: 122 146 255;
 
-  --bg: 8 9 15;
-  --bg-elev: 13 15 23;
-  --surface: 20 22 34;
+  --bg: 9 10 18;
+  --bg-elev: 15 17 28;
+  --surface: 21 24 38;
+  --paper-2: 17 19 31;
   --line: 255 255 255;
   --line-strong: 255 255 255;
-  --ink: 233 234 242;
-  --ink-muted: 162 166 188;
-  --ink-subtle: 122 126 148;
+  --ink: 236 238 247;
+  --ink-muted: 166 171 196;
+  --ink-subtle: 124 129 154;
+  --ink-page: 236 238 247;
+  --ink-page-subtle: 124 129 154;
+
+  --night: 4 5 10;
+  --on-night: 236 238 247;
 
   --rule: rgb(255 255 255 / 0.11);
-  --rule-strong: rgb(255 255 255 / 0.18);
+  --rule-strong: rgb(255 255 255 / 0.2);
 
-  --glass-bg-1: rgb(26 29 44 / 0.76);
-  --glass-bg-2: rgb(15 17 27 / 0.6);
-  --glass-solid-1: rgb(22 25 38);
-  --glass-solid-2: rgb(14 16 25);
+  --glass-bg-1: rgb(24 27 44 / 0.8);
+  --glass-bg-2: rgb(14 16 27 / 0.64);
+  --glass-solid-1: rgb(22 25 40);
+  --glass-solid-2: rgb(14 16 26);
   --glass-border: rgb(255 255 255 / 0.1);
-  --glass-sheen: rgb(255 255 255 / 0.14);
+  --glass-sheen: rgb(255 255 255 / 0.12);
   --glass-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.8);
   --glass-shadow-hover: 0 30px 70px -30px rgb(0 0 0 / 0.9);
-
-  --glass-glow: 255 255 255;
+  --glass-glow: 122 146 255;
   --glow-strength: 0.16;
 
-  --aurora-opacity: 0.22;
-  --grain-opacity: 0.05;
+  --grain-opacity: 0.06;
 }
