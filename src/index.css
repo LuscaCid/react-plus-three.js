@@ -8,12 +8,21 @@
   }
 
   html {
+    /* The whole site is sized in rem, so this one value scales type and
+       spacing together: 17px on phones, 18px from laptop widths up. */
+    font-size: 106.25%;
     /* Nothing scrolls sideways: wide decorative type and the curved seams are
        allowed to overhang. `clip` keeps sticky positioning intact. */
     overflow-x: clip;
     /* Lenis eases the scroll itself; CSS smooth scrolling would fight it. */
     scroll-padding-top: 6rem;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (min-width: 1280px) {
+    html {
+      font-size: 112.5%;
+    }
   }
 
   body {
@@ -98,7 +107,7 @@
 
   /* Small uppercase label used for section marks, kickers and the menu. */
   .kicker {
-    @apply font-mono text-[0.68rem] font-medium uppercase tracking-[0.22em];
+    @apply font-mono text-[0.74rem] font-medium uppercase tracking-[0.2em];
   }
 
   /* Full-bleed colour bands. The page alternates paper, night and cobalt so
