@@ -16,7 +16,7 @@
 :root {
   color-scheme: light;
 
-  --content-w: 78rem;
+  --content-w: 120rem;
 
   /* Fixed brand colour, theme independent */
   --cobalt: 52 84 245;
@@ -54,7 +54,7 @@
   --ink-page-subtle: 112 117 142;
 
   /* The "night" band: dark in both themes, a shade deeper in dark mode. */
-  --night: 13 15 28;
+  --night: 6 7 12;
   --on-night: 236 238 247;
 
   --rule: rgb(15 18 40 / 0.12);
@@ -73,6 +73,31 @@
 
   --aurora-opacity: 0;
   --grain-opacity: 0.045;
+
+  /* ---- Liquid glass (light paper) ---- */
+  --g-fill: 255 255 255;
+  --g-fill-a1: 0.42;
+  --g-fill-a2: 0.18;
+  --g-bloom: 0.55;
+  --g-rim-hi: 1;
+  --g-rim-lo: 0.75;
+  --g-inner: 0.9;
+  --g-edge-top: 0.95;
+  --g-edge-bottom: 0.4;
+  --g-fringe: 0.55;
+  --g-fringe-blend: normal;
+  --g-glow: 0.5;
+  --g-drop: 0 1px 2px rgb(15 18 40 / 0.08), 0 22px 50px -22px rgb(15 18 40 / 0.35);
+
+  --g-read-fill: 255 255 255;
+  --g-read-a1: 0.66;
+  --g-read-a2: 0.42;
+
+  /* Forms behind the glass: ink on paper. */
+  --shape: 22 25 42;
+  --shape-lit: 74 80 110;
+  --shape-shade: 4 5 12;
+  --shape-shadow: 0.28;
 }
 
 /* Fallback for a viewer whose JS never ran: honour the OS preference,
@@ -93,7 +118,7 @@
 
     --beam: 122 146 255;
 
-    --bg: 9 10 18;
+    --bg: 5 6 10;
     --bg-elev: 15 17 28;
     --surface: 21 24 38;
     --paper-2: 17 19 31;
@@ -123,6 +148,29 @@
     --glow-strength: 0.16;
 
     --grain-opacity: 0.06;
+
+    /* ---- Liquid glass (dark) ---- */
+    --g-fill: 255 255 255;
+    --g-fill-a1: 0.1;
+    --g-fill-a2: 0.025;
+    --g-bloom: 0.14;
+    --g-rim-hi: 0.75;
+    --g-rim-lo: 0.4;
+    --g-inner: 0.35;
+    --g-edge-top: 0.5;
+    --g-edge-bottom: 0.12;
+    --g-fringe: 0.75;
+    --g-fringe-blend: plus-lighter;
+    --g-glow: 0.16;
+    --g-drop: 0 1px 2px rgb(0 0 0 / 0.3), 0 30px 60px -28px rgb(0 0 0 / 0.85);
+
+    --shape: 226 229 238;
+    --shape-lit: 255 255 255;
+    --shape-shade: 120 125 146;
+    --shape-shadow: 0.6;
+    --g-read-fill: 12 13 22;
+    --g-read-a1: 0.62;
+    --g-read-a2: 0.4;
   }
 }
 
@@ -143,7 +191,7 @@
 
   --beam: 122 146 255;
 
-  --bg: 9 10 18;
+  --bg: 5 6 10;
   --bg-elev: 15 17 28;
   --surface: 21 24 38;
   --paper-2: 17 19 31;
@@ -173,4 +221,27 @@
   --glow-strength: 0.16;
 
   --grain-opacity: 0.06;
+
+  /* ---- Liquid glass (dark) ---- */
+  --g-fill: 255 255 255;
+  --g-fill-a1: 0.1;
+  --g-fill-a2: 0.025;
+  --g-bloom: 0.14;
+  --g-rim-hi: 0.75;
+  --g-rim-lo: 0.4;
+  --g-inner: 0.35;
+  --g-edge-top: 0.5;
+  --g-edge-bottom: 0.12;
+  --g-fringe: 0.75;
+  --g-fringe-blend: plus-lighter;
+  --g-glow: 0.16;
+  --g-drop: 0 1px 2px rgb(0 0 0 / 0.3), 0 30px 60px -28px rgb(0 0 0 / 0.85);
+
+  --shape: 226 229 238;
+  --shape-lit: 255 255 255;
+  --shape-shade: 120 125 146;
+  --shape-shadow: 0.6;
+  --g-read-fill: 12 13 22;
+  --g-read-a1: 0.62;
+  --g-read-a2: 0.4;
 }

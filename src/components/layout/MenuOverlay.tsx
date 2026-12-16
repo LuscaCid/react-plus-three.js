@@ -7,6 +7,9 @@ import { useLockBodyScroll } from '@/hooks/useLockBodyScroll'
 import { useClock } from '@/hooks/useClock'
 import { scrollToHash, setSmoothScrollPaused } from '@/lib/smooth-scroll'
 import { cn } from '@/lib/cn'
+import { Glass } from '@/components/liquid/Glass'
+import { Bubble } from '@/components/liquid/Bubble'
+import { Scene } from '@/components/liquid/Scene'
 import { ThemeToggle } from './ThemeToggle'
 import { LocaleToggle } from './LocaleToggle'
 
@@ -19,9 +22,10 @@ interface MenuOverlayProps {
 
 const EXIT_MS = 650
 
-/** Full-screen cobalt index. It opens as a circle growing out of the menu
- *  button, lists the sections as numbered chapters in display type, and keeps
- *  the practical bits (contact, local time, theme, language) in a side column.
+/** Full-screen index on a cobalt pool. It opens as a circle growing out of
+ *  the menu button; behind the list a white ribbon and a dark sphere drift,
+ *  and the sections are glass rows that bend them. The practical bits
+ *  (contact, local time, theme, language) sit in a glass side panel.
  *  Desktop and mobile share it: there is no separate mobile menu. */
 export function MenuOverlay({ open, onClose, isHome, active }: MenuOverlayProps) {
   const t = useT()
@@ -32,6 +36,18 @@ export function MenuOverlay({ open, onClose, isHome, active }: MenuOverlayProps)
   // Mounted stays true through the closing animation.
   const [mounted, setMounted] = useState(open)
   const [shown, setShown] = useState(false)
+  // Once the circle has fully opened the clip is dropped: a clip-path left on
+  // a full-screen layer full of backdrop-filters is expensive and glitchy.
+  const [settled, setSettled] = useState(false)
+
+  useEffect(() => {
+    if (!shown) {
+      setSettled(false)
+      return
+    }
+    const timer = window.setTimeout(() => setSettled(true), EXIT_MS + 50)
+    return () => window.clearTimeout(timer)
+  }, [shown])
 
   useLockBodyScroll(open)
 
@@ -99,71 +115,110 @@ export function MenuOverlay({ open, onClose, isHome, active }: MenuOverlayProps)
       aria-label={t({ pt: 'Menu', en: 'Menu' })}
       className="on-cobalt fixed inset-0 z-[80] overflow-y-auto print:hidden"
       style={{
-        clipPath: shown
-          ? 'circle(150% at calc(100% - 3.5rem) 2.4rem)'
-          : 'circle(0% at calc(100% - 3.5rem) 2.4rem)',
+        clipPath: settled
+          ? 'none'
+          : shown
+            ? 'circle(150% at calc(100% - 3.5rem) 2.4rem)'
+            : 'circle(0% at calc(100% - 3.5rem) 2.4rem)',
         transition: `clip-path ${EXIT_MS}ms cubic-bezier(0.76, 0, 0.24, 1)`,
       }}
     >
-      <div className="mx-auto flex min-h-full max-w-[96rem] flex-col px-5 pb-8 pt-4 sm:px-8">
+      <Scene
+        className="fixed"
+        shapes={[
+          {
+            kind: 'ribbon',
+            top: '8%',
+            right: '-8%',
+            size: 'min(70vw,46rem)',
+            rotate: 18,
+            wobble: 16,
+          },
+          { kind: 'dark-orb', bottom: '-12%', left: '28%', size: 'min(42vw,26rem)', wobble: 22 },
+          {
+            kind: 'ring',
+            top: '-10%',
+            left: '-8%',
+            size: 'min(40vw,24rem)',
+            rotate: 0,
+            wobble: 20,
+          },
+        ]}
+      />
+      <Bubble size="min(18vw,11rem)" top="56%" right="22%" depth={0.6} drift={12} />
+      <Bubble size="min(9vw,5rem)" top="18%" left="44%" depth={0.4} drift={9} delay={-3} />
+      <div className="relative z-[3] mx-auto flex min-h-full max-w-content flex-col px-5 pb-8 pt-4 sm:px-8">
         <div className="flex items-center justify-between">
           <span className="kicker opacity-80">
             {t({ pt: 'Índice', en: 'Index' })} — {profile.company}
           </span>
-          <button
+          <Glass
+            as="button"
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="group flex items-center gap-3 rounded-full bg-on-cobalt py-1.5 pl-4 pr-1.5 text-cobalt"
+            shape="pill"
+            interactive
+            frost={6}
+            className="group flex items-center gap-3 py-1.5 pl-4 pr-1.5"
           >
-            <span className="kicker">{t({ pt: 'Fechar', en: 'Close' })}</span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-cobalt text-on-cobalt transition-transform duration-500 group-hover:rotate-90">
+            <span className="kicker relative z-[4]">{t({ pt: 'Fechar', en: 'Close' })}</span>
+            <span className="relative z-[4] grid h-8 w-8 place-items-center rounded-full bg-on-cobalt text-cobalt transition-transform duration-500 group-hover:rotate-90">
               <X size={15} />
             </span>
-          </button>
+          </Glass>
         </div>
 
         <div className="mt-10 grid flex-1 gap-12 lg:mt-14 lg:grid-cols-[1fr_20rem]">
           <nav aria-label={t({ pt: 'Seções', en: 'Sections' })}>
-            <ol className="border-t border-on-cobalt/25">
+            <ol className="space-y-2">
               {navItems.map((item, index) => {
                 const current = item.id === active
                 return (
-                  <li key={item.id} className="overflow-hidden border-b border-on-cobalt/25">
-                    <a
+                  <li key={item.id}>
+                    <Glass
+                      as="a"
                       href={isHome ? item.href : `/${item.href}`}
-                      onClick={(event) => go(event, item.href)}
+                      onClick={(event: React.MouseEvent) => go(event, item.href)}
                       aria-current={current ? 'location' : undefined}
-                      className="group flex items-baseline gap-4 py-3 sm:gap-8 sm:py-4"
+                      shape="rect"
+                      radius={28}
+                      interactive
+                      frost={4}
+                      refract={false}
+                      className="group flex items-baseline gap-4 px-5 py-2 sm:gap-8 sm:px-7 sm:py-3"
                       style={{
                         transform: shown ? 'none' : 'translateY(60%)',
                         opacity: shown ? 1 : 0,
                         transition: `transform 0.9s cubic-bezier(0.16,1,0.3,1) ${150 + index * 55}ms, opacity 0.6s ease ${150 + index * 55}ms`,
                       }}
                     >
-                      <span className="kicker w-8 shrink-0 tabular-nums opacity-70">
+                      <span className="kicker relative z-[4] w-8 shrink-0 tabular-nums opacity-70">
                         {sectionNumber(item.id)}
                       </span>
                       <span
                         className={cn(
-                          'font-display text-[clamp(2.6rem,7.5vw,6.2rem)] leading-[0.95] tracking-[-0.02em] transition-transform duration-500 group-hover:translate-x-3',
+                          'relative z-[4] font-display text-[clamp(2.4rem,6.4vw,5.4rem)] leading-[1] tracking-[-0.02em] transition-transform duration-500 group-hover:translate-x-3',
                           current && 'italic',
                         )}
                       >
                         {t(item.label)}
                       </span>
-                      <span className="ml-auto hidden max-w-[16rem] translate-x-4 text-right text-sm opacity-0 transition duration-500 group-hover:translate-x-0 group-hover:opacity-80 md:block">
+                      <span className="relative z-[4] ml-auto hidden max-w-[16rem] translate-x-4 text-right text-sm opacity-0 transition duration-500 group-hover:translate-x-0 group-hover:opacity-80 md:block">
                         {t(item.hint)}
                       </span>
-                    </a>
+                    </Glass>
                   </li>
                 )
               })}
             </ol>
           </nav>
 
-          <aside
-            className="flex flex-col gap-8 text-sm"
+          <Glass
+            as="aside"
+            radius={32}
+            frost={14}
+            className="flex flex-col gap-8 self-start p-6 text-sm [&>*]:relative [&>*]:z-[4]"
             style={{
               opacity: shown ? 1 : 0,
               transition: `opacity 0.6s ease ${shown ? 450 : 0}ms`,
@@ -205,7 +260,7 @@ export function MenuOverlay({ open, onClose, isHome, active }: MenuOverlayProps)
             <Link
               to="/cv"
               onClick={onClose}
-              className="flex items-center justify-between rounded-full bg-on-cobalt px-5 py-3 font-medium text-cobalt"
+              className="flex items-center justify-between rounded-full bg-on-cobalt px-5 py-3 font-medium text-cobalt shadow-[0_10px_30px_-12px_rgb(6_10_60/0.6)]"
             >
               {t({ pt: 'Ver currículo', en: 'View resume' })}
               <ArrowUpRight size={16} />
@@ -215,7 +270,7 @@ export function MenuOverlay({ open, onClose, isHome, active }: MenuOverlayProps)
               <LocaleToggle />
               <ThemeToggle />
             </div>
-          </aside>
+          </Glass>
         </div>
       </div>
     </div>

@@ -17,6 +17,9 @@ import { SectionMark } from '@/components/ui/SectionMark'
 import { Emph } from '@/components/ui/Emph'
 import { Reveal } from '@/components/ui/Reveal'
 import { cn } from '@/lib/cn'
+import { Glass } from '@/components/liquid/Glass'
+import { Bubble } from '@/components/liquid/Bubble'
+import { Scene } from '@/components/liquid/Scene'
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
@@ -32,12 +35,12 @@ interface FormState {
 
 const EMPTY: FormState = { name: '', email: '', message: '' }
 
-// The form card sits on a cobalt band, where --ink is remapped to white; it
-// reads the page ink through --ink-page instead, set on the .on-cobalt band.
+// Inputs are wells cut into the glass: a darker inset, lit on focus.
 const inputClass =
-  'mt-2 w-full border-0 border-b border-[rgb(var(--ink-page)/0.18)] bg-transparent px-0 py-3 text-base ' +
-  'text-[rgb(var(--ink-page))] placeholder:text-[rgb(var(--ink-page-subtle)/0.8)] transition ' +
-  'focus:border-cobalt focus:outline-none focus:ring-0'
+  'mt-2 w-full rounded-2xl border-0 bg-[rgb(6_10_60/0.18)] px-4 py-3 text-base text-ink ' +
+  'shadow-[inset_0_2px_6px_rgb(6_10_60/0.35),inset_0_-1px_0_rgb(255_255_255/0.18)] ' +
+  'placeholder:text-ink-subtle/80 transition focus:bg-[rgb(6_10_60/0.28)] focus:outline-none ' +
+  'focus:ring-2 focus:ring-on-cobalt/70'
 
 export function Contact() {
   const t = useT()
@@ -122,7 +125,33 @@ export function Contact() {
 
   return (
     <section id="contato" className="on-cobalt seam-top relative pb-24 pt-20 sm:pb-32 sm:pt-28">
-      <div className="section-shell">
+      <Scene
+        shapes={[
+          {
+            kind: 'hook',
+            top: '18%',
+            right: '-8%',
+            size: 'min(56vw,42rem)',
+            rotate: 200,
+            spin: 60,
+            speed: 30,
+          },
+          { kind: 'dark-orb', bottom: '8%', left: '36%', size: 'min(20vw,15rem)', speed: 60 },
+          { kind: 'ring', top: '4%', left: '-6%', size: 'min(28vw,20rem)', speed: 30 },
+          {
+            kind: 'arch',
+            bottom: '-10%',
+            left: '-10%',
+            size: 'min(40vw,30rem)',
+            rotate: 20,
+            spin: -40,
+            speed: 20,
+          },
+        ]}
+      />
+      <Bubble size="min(14vw,10rem)" top="12%" right="36%" depth={0.8} drift={12} />
+      <Bubble size="min(7vw,4.5rem)" bottom="14%" right="8%" depth={1.2} drift={9} delay={-4} />
+      <div className="section-shell relative z-[3]">
         <SectionMark id="contato" />
 
         <div className="mt-14 grid gap-14 lg:grid-cols-12">
@@ -137,9 +166,14 @@ export function Contact() {
               })}
             </p>
 
-            <ul className="mt-12 border-t border-on-cobalt/25">
+            <Glass
+              as="ul"
+              radius={32}
+              frost={12}
+              className="mt-12 px-5 py-2 sm:px-6 [&>*]:relative [&>*]:z-[4]"
+            >
               {channels.map(({ Icon, label, value, href }) => (
-                <li key={label} className="border-b border-on-cobalt/25">
+                <li key={label} className="border-b border-on-cobalt/20 last:border-b-0">
                   <a
                     href={href}
                     target={href.startsWith('http') ? '_blank' : undefined}
@@ -156,16 +190,19 @@ export function Contact() {
                   </a>
                 </li>
               ))}
-            </ul>
+            </Glass>
           </div>
 
           <Reveal className="lg:col-span-6">
-            <form
+            <Glass
+              as="form"
               ref={formRef}
               onSubmit={handleSubmit}
-              className="rounded-[2rem] bg-bg p-6 text-[rgb(var(--ink-page))] shadow-[0_40px_80px_-40px_rgb(var(--cobalt-ink)/0.8)] sm:p-10"
+              radius={40}
+              frost={18}
+              className="p-6 sm:p-10 [&>*]:relative [&>*]:z-[4]"
             >
-              <p className="kicker text-[rgb(var(--ink-page-subtle))]">
+              <p className="kicker text-ink-subtle">
                 {t({ pt: 'Mensagem direta', en: 'Direct message' })}
               </p>
               <div className="mt-6 grid gap-6 sm:grid-cols-2">
@@ -218,12 +255,12 @@ export function Contact() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group inline-flex items-center gap-3 rounded-full bg-cobalt py-1.5 pl-5 pr-1.5 text-sm font-medium text-on-cobalt transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="group inline-flex items-center gap-3 rounded-full bg-on-cobalt py-1.5 pl-5 pr-1.5 text-sm font-medium text-cobalt shadow-[inset_0_-2px_6px_rgb(var(--cobalt)/0.25),0_16px_30px_-14px_rgb(6_10_60/0.8)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading
                     ? t({ pt: 'Enviando...', en: 'Sending...' })
                     : t({ pt: 'Enviar mensagem', en: 'Send message' })}
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-on-cobalt text-cobalt">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-cobalt text-on-cobalt">
                     {loading ? (
                       <Loader2 size={16} className="animate-spin" />
                     ) : (
@@ -239,6 +276,7 @@ export function Contact() {
                   className={cn(
                     'inline-flex items-center gap-2 text-sm transition-opacity',
                     alert.show ? 'opacity-100' : 'opacity-0',
+                    'rounded-full bg-on-cobalt px-3 py-1',
                     alert.type === 'danger' ? 'text-danger' : 'text-success',
                   )}
                 >
@@ -247,7 +285,7 @@ export function Contact() {
                   {alert.text}
                 </p>
               </div>
-            </form>
+            </Glass>
           </Reveal>
         </div>
       </div>

@@ -2,9 +2,12 @@ import type { CSSProperties } from 'react'
 import { manifesto } from '@/content/profile'
 import { useT } from '@/app/providers/locale-context'
 import { useScrollProgress } from '@/hooks/useScrollProgress'
+import { Glass } from '@/components/liquid/Glass'
+import { Scene } from '@/components/liquid/Scene'
 
 /** Cobalt band with one paragraph that lights up word by word while it is
- *  pinned. Each word reads the band's `--p` against its own index. */
+ *  pinned. Each word reads the band's `--p` against its own index, and a
+ *  big droplet rolls across the paragraph magnifying the words it crosses. */
 export function Manifesto() {
   const t = useT()
   const ref = useScrollProgress<HTMLElement>({ mode: 'pin' })
@@ -17,7 +20,37 @@ export function Manifesto() {
       className="on-cobalt seam-top relative h-[230vh]"
     >
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
-        <div className="section-shell">
+        <Scene
+          inherit
+          shapes={[
+            {
+              kind: 'ribbon',
+              top: '-18%',
+              right: '-12%',
+              size: 'min(64vw,46rem)',
+              rotate: 24,
+              spin: 70,
+              speed: 30,
+            },
+            {
+              kind: 'dark-orb',
+              bottom: '6%',
+              left: '-4%',
+              size: 'min(22vw,16rem)',
+              speed: 50,
+              wobble: 16,
+            },
+            {
+              kind: 'ring',
+              bottom: '-16%',
+              right: '30%',
+              size: 'min(34vw,22rem)',
+              spin: -50,
+              speed: 20,
+            },
+          ]}
+        />
+        <div className="section-shell relative z-[1]">
           <p className="kicker mb-8 flex items-center gap-3 opacity-80">
             <span className="h-px w-10 bg-current" />
             {t({ pt: 'Como eu trabalho', en: 'How I work' })}
@@ -38,6 +71,24 @@ export function Manifesto() {
             </span>
           </p>
         </div>
+
+        <Glass
+          aria-hidden
+          shape="circle"
+          profile="lens"
+          tint="bubble"
+          frost={0}
+          chroma={0.06}
+          className="pointer-events-none absolute z-[2] h-[min(34vw,24rem)] w-[min(34vw,24rem)]"
+          style={{
+            left: 'calc(-6% + var(--p, 0) * 78%)',
+            top: 'calc(50% - min(17vw,12rem) + sin(var(--p, 0) * 3.14rad) * -8vh)',
+          }}
+        >
+          <span className="bubble-crescent" />
+          <span className="bubble-crescent bubble-crescent--back" />
+          <span className="bubble-glint" />
+        </Glass>
 
         {/* Big quiet mark in the corner, so the band is not just a text slide. */}
         <span

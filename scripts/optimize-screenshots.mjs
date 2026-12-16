@@ -15,8 +15,8 @@ import sharp from 'sharp'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PRODUCTS_DIR = join(ROOT, 'public', 'products')
 
-const MAX_WIDTH = 1600
-const QUALITY = 80
+const MAX_WIDTH = 3200
+const QUALITY = 88
 const SOURCES = new Set(['.png', '.jpg', '.jpeg'])
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(0)} KB`

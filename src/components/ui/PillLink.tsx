@@ -1,22 +1,21 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Glass } from '@/components/liquid/Glass'
+import type { GlassTint } from '@/components/liquid/Glass'
 import { cn } from '@/lib/cn'
 
-type Tone = 'cobalt' | 'ink' | 'paper' | 'outline'
+type Tone = 'cobalt' | 'ink' | 'paper' | 'outline' | 'glass'
 
-const toneClass: Record<Tone, string> = {
-  cobalt: 'bg-cobalt text-on-cobalt',
-  ink: 'bg-ink text-bg',
-  paper: 'bg-on-cobalt text-cobalt-ink',
-  outline: 'border border-line/25 text-ink',
-}
-
-const tileClass: Record<Tone, string> = {
-  cobalt: 'bg-on-cobalt text-cobalt',
-  ink: 'bg-cobalt text-on-cobalt',
-  paper: 'bg-cobalt text-on-cobalt',
-  outline: 'bg-line/10',
+/** Every tone is glass now; they differ only in what the glass is tinted
+ *  with. `ink`, `paper` and `outline` are kept as names so call sites read
+ *  the same, and all land on clear glass. */
+const tintOf: Record<Tone, GlassTint> = {
+  cobalt: 'cobalt',
+  ink: 'clear',
+  paper: 'clear',
+  outline: 'clear',
+  glass: 'clear',
 }
 
 interface PillLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -27,8 +26,9 @@ interface PillLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   children: ReactNode
 }
 
-/** Pill with a square arrow tile on the right. On hover the arrow leaves
- *  through the top-right corner and a copy comes in from the bottom-left. */
+/** Glass capsule with a droplet on the right holding the arrow. On hover the
+ *  arrow leaves through the top-right corner and a copy comes in from the
+ *  bottom-left, while the specular follows the pointer. */
 export function PillLink({
   tone = 'cobalt',
   to,
@@ -37,20 +37,22 @@ export function PillLink({
   children,
   ...rest
 }: PillLinkProps) {
+  const tint = tintOf[tone]
   const classes = cn(
-    'group inline-flex items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 text-sm font-medium',
-    'transition-transform duration-300 hover:-translate-y-0.5',
-    toneClass[tone],
+    'group inline-flex items-center gap-3 py-1.5 pl-5 pr-1.5 text-sm font-medium',
+    tint === 'clear' && 'text-ink',
     className,
   )
 
   const body = (
     <>
-      <span>{children}</span>
+      <span className="relative z-[4]">{children}</span>
       <span
         className={cn(
-          'relative grid h-9 w-9 place-items-center overflow-hidden rounded-full',
-          tileClass[tone],
+          'relative z-[4] grid h-9 w-9 place-items-center overflow-hidden rounded-full',
+          tint === 'cobalt'
+            ? 'bg-on-cobalt text-cobalt shadow-[inset_0_-2px_4px_rgb(var(--cobalt)/0.25)]'
+            : 'bg-cobalt text-on-cobalt shadow-[inset_0_1px_1px_rgb(255_255_255/0.5),0_6px_16px_-6px_rgb(var(--cobalt)/0.9)]',
         )}
       >
         {icon ?? (
@@ -72,15 +74,15 @@ export function PillLink({
 
   if (to) {
     return (
-      <Link to={to} className={classes}>
+      <Glass as={Link} to={to} shape="pill" tint={tint} interactive frost={6} className={classes}>
         {body}
-      </Link>
+      </Glass>
     )
   }
 
   return (
-    <a className={classes} {...rest}>
+    <Glass as="a" shape="pill" tint={tint} interactive frost={6} className={classes} {...rest}>
       {body}
-    </a>
+    </Glass>
   )
 }

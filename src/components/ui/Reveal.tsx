@@ -26,7 +26,7 @@ export function Reveal({ children, className, delay = 0, as = 'div' }: RevealPro
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn(
         'transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
-        inView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
+        inView ? 'transform-none opacity-100' : 'translate-y-4 opacity-0',
         className,
       )}
     >

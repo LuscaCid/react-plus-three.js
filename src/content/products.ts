@@ -107,7 +107,7 @@ export const products: Product[] = [
     ],
     architecture: pluneArchitecture,
     screenshots: pluneScreens,
-    screenshotRatio: '1600 / 758',
+    screenshotRatio: '3200 / 1800',
   },
   {
     id: 'mywedding',

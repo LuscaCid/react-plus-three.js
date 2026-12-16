@@ -25,11 +25,11 @@ export const pluneScreens: ProductScreenshot[] = [
       en: 'plune.app.br · flow editor',
     },
     alt: {
-      pt: 'Editor de fluxo do Plune: um canvas com os nós de formulário, regras condicionais, mensagem de chat, e-mail, aprovadores e agendamento ligados entre si.',
-      en: 'Plune flow editor: a canvas with form, conditional rule, chat message, email, approvers and schedule nodes wired together.',
+      pt: 'Editor de fluxo do Plune numa aprovação de compras: regra condicional de valor, aprovação da gestão, um nó de IA que classifica a urgência e um webhook que registra o pedido no ERP.',
+      en: 'Plune flow editor on a purchase approval: a value rule, management approval, an AI node that classifies urgency and a webhook that files the order in the ERP.',
     },
-    width: 1600,
-    height: 758,
+    width: 3200,
+    height: 1800,
   },
   {
     src: '/products/plune/plune-nocode-form.webp',
@@ -38,11 +38,11 @@ export const pluneScreens: ProductScreenshot[] = [
       en: 'plune.app.br · form builder',
     },
     alt: {
-      pt: 'Construtor de formulários do Plune, com seções arrastáveis, campos de texto, número, e-mail, seleção múltipla e a configuração do código de cada registro.',
-      en: 'Plune form builder, with draggable sections, text, number, email and multiple-choice fields, and the per-record code configuration.',
+      pt: 'Construtor de formulários do Plune editando uma solicitação de compra: seções arrastáveis, campos de texto, número, moeda, data, referência a outro formulário e o código de cada registro.',
+      en: 'Plune form builder editing a purchase request: draggable sections, text, number, currency, date, a reference to another form and the per-record code.',
     },
-    width: 1600,
-    height: 760,
+    width: 3200,
+    height: 1800,
   },
 ]
 

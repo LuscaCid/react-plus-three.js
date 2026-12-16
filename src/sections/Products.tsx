@@ -14,6 +14,8 @@ import { Screenshot } from '@/components/ui/Screenshot'
 import { Lightbox } from '@/components/ui/Lightbox'
 import { ArchitectureDiagram } from '@/components/arch/ArchitectureDiagram'
 import { cn } from '@/lib/cn'
+import { Glass } from '@/components/liquid/Glass'
+import { Scene } from '@/components/liquid/Scene'
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
@@ -43,7 +45,11 @@ function PrintDeck({
       style={{ '--n': count } as CSSProperties}
     >
       <div className="lg:col-span-4">
-        <div className="lg:sticky lg:top-28">
+        <Glass
+          radius={32}
+          frost={16}
+          className="p-6 sm:p-8 lg:sticky lg:top-28 [&>*]:relative [&>*]:z-[4]"
+        >
           <p className="kicker text-ink-subtle">{t({ pt: 'Telas reais', en: 'Real screens' })}</p>
           <p className="display mt-3 text-7xl tabular-nums">
             <span className="text-brand-500">{pad(active + 1)}</span>
@@ -75,7 +81,7 @@ function PrintDeck({
           <p className="kicker mt-8 hidden text-ink-subtle lg:block">
             {t({ pt: 'Clique na tela para ampliar', en: 'Click a screen to enlarge' })}
           </p>
-        </div>
+        </Glass>
       </div>
 
       <div className="space-y-8 lg:col-span-8 lg:space-y-[22vh] lg:pb-[8vh]">
@@ -91,7 +97,7 @@ function PrintDeck({
               } as CSSProperties
             }
           >
-            <div className="origin-top transition-[filter] lg:[filter:brightness(calc(1_-_var(--c)*0.35))] lg:[transform:scale(calc(1_-_var(--c)*0.06))]">
+            <div className="origin-top lg:[transform:scale(calc(1_-_var(--c)*0.06))]">
               <Screenshot
                 shot={shot}
                 ratio={product.screenshotRatio}
@@ -118,7 +124,7 @@ function ProductChapter({
   const t = useT()
 
   return (
-    <article className="border-t border-line/20 pt-12 sm:pt-16">
+    <article className="pt-4">
       <Reveal as="header" className="grid gap-8 lg:grid-cols-12">
         <span
           aria-hidden
@@ -134,7 +140,7 @@ function ProductChapter({
             </span>
             <span className="kicker text-ink-subtle">SaaS · multi-tenant</span>
           </div>
-          <h3 className="display mt-5 text-[clamp(3.6rem,8vw,7.5rem)]">{product.name}</h3>
+          <h3 className="display ink-blend mt-5 text-[clamp(3.6rem,8vw,7.5rem)]">{product.name}</h3>
           <p className="display mt-3 max-w-3xl text-balance text-[clamp(1.6rem,2.6vw,2.3rem)] italic leading-tight text-ink-muted">
             {t(product.tagline)}
           </p>
@@ -158,36 +164,39 @@ function ProductChapter({
         <PrintDeck product={product} onZoom={onZoom} />
       </div>
 
-      <ol className="mt-20 grid gap-x-10 gap-y-12 md:grid-cols-2">
+      <ol className="mt-20 grid gap-4 md:grid-cols-2">
         {product.features.map((feature, featureIndex) => (
-          <Reveal
-            as="li"
-            key={feature.title.en}
-            delay={(featureIndex % 2) * 70}
-            className="border-t border-line/20 pt-6"
-          >
-            <div className="flex items-baseline gap-4">
-              <span className="kicker text-brand-500">{pad(featureIndex + 1)}</span>
-              <h4 className="display text-3xl leading-tight">{t(feature.title)}</h4>
-            </div>
-            <p className="mt-4 text-pretty leading-relaxed text-ink-muted">{t(feature.body)}</p>
-            {feature.chips && (
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {feature.chips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-md bg-paper-2 px-2 py-1 font-mono text-[0.68rem] text-ink-muted"
-                  >
-                    {chip}
-                  </span>
-                ))}
+          <Reveal as="li" key={feature.title.en} delay={(featureIndex % 2) * 70}>
+            <Glass
+              radius={30}
+              frost={12}
+              interactive
+              refract={featureIndex < 4}
+              className="h-full p-6 sm:p-8 [&>*]:relative [&>*]:z-[4]"
+            >
+              <div className="flex items-baseline gap-4">
+                <span className="kicker text-brand-500">{pad(featureIndex + 1)}</span>
+                <h4 className="display text-3xl leading-tight">{t(feature.title)}</h4>
               </div>
-            )}
+              <p className="mt-4 text-pretty leading-relaxed text-ink-muted">{t(feature.body)}</p>
+              {feature.chips && (
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {feature.chips.map((chip) => (
+                    <span
+                      key={chip}
+                      className="rounded-md bg-line/[0.07] px-2 py-1 font-mono text-[0.68rem] text-ink-muted"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </Glass>
           </Reveal>
         ))}
       </ol>
 
-      <div className="mt-20 rounded-[2rem] bg-paper-2 p-4 sm:p-8 lg:p-10">
+      <Glass radius={40} frost={20} className="mt-10 p-4 sm:p-8 lg:p-10 [&>*]:relative [&>*]:z-[4]">
         {product.id === 'plune' && (
           <div className="mb-14">
             <h4 className="kicker flex items-center gap-2 text-ink-subtle">
@@ -216,7 +225,7 @@ function ProductChapter({
         <div className="mt-8">
           <ArchitectureDiagram spec={product.architecture} />
         </div>
-      </div>
+      </Glass>
     </article>
   )
 }
@@ -227,12 +236,47 @@ export function Products() {
   const closeZoom = useCallback(() => setZoomed(null), [])
 
   return (
-    <section id="produtos" className="relative bg-bg py-24 sm:py-32">
-      <div className="section-shell">
+    <section id="produtos" className="relative isolate bg-bg py-24 sm:py-32">
+      <Scene
+        className="z-[-1]"
+        shapes={[
+          { kind: 'orb', top: '3%', right: '4%', size: 'min(20vw,15rem)', speed: 30 },
+          {
+            kind: 'hook',
+            top: '16%',
+            left: '-16%',
+            size: 'min(56vw,44rem)',
+            rotate: 30,
+            spin: 120,
+            speed: 60,
+          },
+          {
+            kind: 'ribbon',
+            top: '38%',
+            right: '-14%',
+            size: 'min(56vw,44rem)',
+            rotate: 60,
+            spin: -120,
+            speed: 70,
+          },
+          { kind: 'ring', top: '58%', left: '-6%', size: 'min(26vw,20rem)', spin: 0, speed: 50 },
+          {
+            kind: 'arch',
+            top: '78%',
+            right: '-8%',
+            size: 'min(50vw,38rem)',
+            rotate: -40,
+            spin: 80,
+            speed: 40,
+          },
+          { kind: 'orb', bottom: '3%', left: '10%', size: 'min(18vw,14rem)', speed: 30 },
+        ]}
+      />
+      <div className="section-shell relative">
         <SectionMark id="produtos" />
 
         <div className="mt-14 grid gap-8 lg:grid-cols-12">
-          <h2 className="display text-[clamp(3rem,6.4vw,6rem)] lg:col-span-8">
+          <h2 className="display ink-blend text-[clamp(3rem,6.4vw,6rem)] lg:col-span-8">
             <Emph
               text={t({
                 pt: 'Dois SaaS que eu construí e *mantenho no ar*',
@@ -254,8 +298,13 @@ export function Products() {
           ))}
         </div>
 
-        <Reveal className="on-cobalt mt-28 overflow-hidden rounded-[2rem] px-6 py-12 sm:px-12 sm:py-16">
-          <div className="grid gap-8 lg:grid-cols-12">
+        <Reveal className="mt-28">
+          <Glass
+            tint="cobalt"
+            radius={40}
+            frost={14}
+            className="on-cobalt-text grid gap-8 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-12 [&>*]:relative [&>*]:z-[4]"
+          >
             <p className="kicker opacity-80 lg:col-span-3">
               {t({ pt: 'O detalhe que amarra os dois', en: 'The detail that ties both' })}
             </p>
@@ -273,7 +322,7 @@ export function Products() {
                 })}
               </p>
             </div>
-          </div>
+          </Glass>
         </Reveal>
       </div>
 

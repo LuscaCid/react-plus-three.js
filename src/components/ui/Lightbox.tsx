@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useT } from '@/app/providers/locale-context'
 import type { ProductScreenshot } from '@/content/products'
@@ -41,12 +42,14 @@ export function Lightbox({ shot, onClose }: LightboxProps) {
 
   if (!shot) return null
 
-  return (
+  // Portalled: the products section is its own stacking context (for the
+  // blended headlines), which would otherwise trap the dialog under the header.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={t(shot.label)}
-      className="fixed inset-0 z-[85] flex animate-fade-up flex-col bg-night/95 p-3 text-on-night sm:p-6"
+      className="fixed inset-0 z-[85] flex animate-fade-up flex-col bg-night/70 p-3 text-on-night backdrop-blur-2xl backdrop-saturate-150 sm:p-6"
       onClick={onClose}
     >
       <div className="mb-3 flex items-center justify-between gap-4">
@@ -72,6 +75,7 @@ export function Lightbox({ shot, onClose }: LightboxProps) {
         />
       </div>
       <p className="mx-auto mt-3 max-w-3xl text-center text-sm text-on-night/70">{t(shot.alt)}</p>
-    </div>
+    </div>,
+    document.body,
   )
 }

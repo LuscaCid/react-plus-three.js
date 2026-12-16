@@ -4,6 +4,9 @@ import { navItems, profile, sectionNumber } from '@/content/profile'
 import { useT } from '@/app/providers/locale-context'
 import { useClock } from '@/hooks/useClock'
 import { scrollToHash } from '@/lib/smooth-scroll'
+import { Glass } from '@/components/liquid/Glass'
+import { Bubble } from '@/components/liquid/Bubble'
+import { Scene } from '@/components/liquid/Scene'
 
 const year = new Date().getFullYear()
 
@@ -28,8 +31,26 @@ export function Footer() {
 
   return (
     <footer className="on-night seam-top relative pt-20 print:hidden">
-      <div className="section-shell">
-        <div className="grid gap-12 border-b border-line/15 pb-14 sm:grid-cols-2 lg:grid-cols-12">
+      <Scene
+        shapes={[
+          {
+            kind: 'ribbon',
+            top: '-4%',
+            right: '-6%',
+            size: 'min(40vw,30rem)',
+            rotate: -30,
+            spin: 40,
+            speed: 20,
+          },
+          { kind: 'orb', bottom: '12%', left: '62%', size: 'min(14vw,10rem)', speed: 30 },
+        ]}
+      />
+      <div className="section-shell relative z-[1]">
+        <Glass
+          radius={40}
+          frost={16}
+          className="grid gap-12 p-6 sm:grid-cols-2 sm:p-10 lg:grid-cols-12 [&>*]:relative [&>*]:z-[4]"
+        >
           <div className="lg:col-span-5">
             <p className="display text-4xl sm:text-5xl">
               {profile.name}
@@ -76,7 +97,7 @@ export function Footer() {
             <button
               type="button"
               onClick={toTop}
-              className="kicker mt-8 inline-flex items-center gap-3 rounded-full border border-line/20 py-1.5 pl-4 pr-1.5 transition hover:border-brand-400"
+              className="kicker mt-8 inline-flex items-center gap-3 rounded-full bg-line/[0.08] py-1.5 pl-4 pr-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] transition hover:bg-line/[0.14]"
             >
               {t({ pt: 'Voltar ao topo', en: 'Back to top' })}
               <span className="grid h-8 w-8 place-items-center rounded-full bg-cobalt text-on-cobalt">
@@ -84,9 +105,9 @@ export function Footer() {
               </span>
             </button>
           </div>
-        </div>
+        </Glass>
 
-        <div className="kicker flex flex-wrap items-center justify-between gap-3 py-6 text-ink-subtle">
+        <div className="kicker flex flex-wrap items-center justify-between gap-3 px-2 py-6 text-ink-subtle">
           <span>
             © {year} {profile.name}
           </span>
@@ -94,8 +115,12 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Maker's mark, sized to the viewport width so it always spans it. */}
-      <div aria-hidden className="overflow-hidden">
+      {/* Maker's mark, sized to the viewport width so it always spans it, with
+          droplets resting on it. */}
+      <div aria-hidden className="relative overflow-hidden">
+        <Bubble size="12vw" top="8%" left="14%" depth={0.5} drift={13} draggable />
+        <Bubble size="7vw" top="34%" left="47%" depth={0.8} drift={10} delay={-3} draggable />
+        <Bubble size="9vw" top="2%" right="10%" depth={0.6} drift={15} delay={-6} draggable />
         <p className="display select-none whitespace-nowrap text-center text-[21.5vw] leading-[0.78] tracking-[-0.04em] text-brand-500">
           Luci<em>dev</em>
         </p>

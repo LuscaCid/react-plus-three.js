@@ -2,6 +2,7 @@ import { ImageIcon, Maximize2 } from 'lucide-react'
 import { useT } from '@/app/providers/locale-context'
 import type { ProductScreenshot } from '@/content/products'
 import { cn } from '@/lib/cn'
+import { Glass } from '@/components/liquid/Glass'
 
 interface ScreenshotProps {
   shot?: ProductScreenshot
@@ -30,13 +31,13 @@ export function Screenshot({
 
   const body = (
     <>
-      <div className="flex items-center gap-3 border-b border-line/10 bg-bg-elev px-4 py-2.5">
+      <div className="relative z-[4] flex items-center gap-3 px-3 pb-2.5 pt-1">
         <span className="flex gap-1.5" aria-hidden>
           <span className="h-2.5 w-2.5 rounded-full bg-line/15" />
           <span className="h-2.5 w-2.5 rounded-full bg-line/15" />
           <span className="h-2.5 w-2.5 rounded-full bg-cobalt" />
         </span>
-        <span className="mx-auto max-w-[70%] truncate rounded-full bg-paper-2 px-4 py-1 font-mono text-[0.68rem] text-ink-muted">
+        <span className="mx-auto max-w-[70%] truncate rounded-full bg-line/[0.07] px-4 py-1 font-mono text-[0.68rem] text-ink-muted shadow-[inset_0_1px_2px_rgb(0_0_0/0.15)]">
           {label}
         </span>
         {onZoom && (
@@ -50,7 +51,7 @@ export function Screenshot({
 
       <div
         style={{ aspectRatio: shot ? `${shot.width} / ${shot.height}` : ratio }}
-        className="relative overflow-hidden"
+        className="relative z-[4] overflow-hidden rounded-[0.9rem] shadow-[0_0_0_1px_rgb(var(--line)/0.08),0_10px_30px_-12px_rgb(0_0_0/0.5)]"
       >
         {shot ? (
           <img
@@ -76,24 +77,30 @@ export function Screenshot({
     </>
   )
 
-  const frame = cn(
-    'group block w-full overflow-hidden rounded-[1.25rem] border border-line/10 bg-surface text-left',
-    'shadow-[0_40px_80px_-40px_rgb(13_15_28/0.55)]',
-    className,
-  )
+  // A thick slab of glass around the capture: the rim bends whatever forms
+  // drift behind the deck.
+  const frame = cn('group block w-full p-2.5 text-left sm:p-3', className)
 
   if (onZoom && shot) {
     return (
-      <button
+      <Glass
+        as="button"
         type="button"
+        radius={26}
+        bezel={14}
+        frost={14}
         onClick={onZoom}
         aria-label={`${t({ pt: 'Ampliar', en: 'Enlarge' })}: ${label}`}
         className={cn(frame, 'cursor-zoom-in')}
       >
         {body}
-      </button>
+      </Glass>
     )
   }
 
-  return <figure className={frame}>{body}</figure>
+  return (
+    <Glass as="figure" radius={26} bezel={14} frost={14} className={frame}>
+      {body}
+    </Glass>
+  )
 }

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { reel } from '@/content/screens'
 import { useT } from '@/app/providers/locale-context'
 import { useScrollProgress } from '@/hooks/useScrollProgress'
+import { Glass } from '@/components/liquid/Glass'
 
 /** The first thing below the fold is the work itself. A real capture of Plune
  *  starts as a framed window and opens up to the full viewport as you scroll;
@@ -83,9 +84,34 @@ export function ShowReel() {
             </figure>
           )}
 
-          {/* Caption bar: which product, which screen, and a link out. */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/90 via-night/50 to-transparent px-5 pb-6 pt-24 text-on-night sm:px-10 sm:pb-10">
-            <div className="mx-auto flex max-w-[96rem] flex-wrap items-end justify-between gap-4">
+          {/* A loose lens crosses the capture with the scroll and magnifies
+              whatever UI passes under it. */}
+          <Glass
+            aria-hidden
+            shape="circle"
+            profile="lens"
+            tint="bubble"
+            frost={0}
+            chroma={0.06}
+            className="absolute z-[2] h-[min(30vw,22rem)] w-[min(30vw,22rem)]"
+            style={{
+              left: 'calc(6% + var(--p, 0) * 62%)',
+              top: 'calc(18% + var(--p, 0) * 18%)',
+            }}
+          >
+            <span className="bubble-crescent" />
+            <span className="bubble-crescent bubble-crescent--back" />
+            <span className="bubble-glint" />
+          </Glass>
+
+          {/* Caption: a dark glass slab floating over the capture. */}
+          <div className="absolute inset-x-0 bottom-0 z-[3] px-3 pb-4 sm:px-8 sm:pb-8">
+            <Glass
+              tint="ink"
+              radius={32}
+              frost={18}
+              className="mx-auto flex max-w-content flex-wrap items-end justify-between gap-4 px-5 py-5 sm:px-8 sm:py-6 [&>*]:relative [&>*]:z-[4]"
+            >
               <div className="relative h-[5.5rem] min-w-[16rem] flex-1 overflow-hidden">
                 {[first, second].map((entry, index) =>
                   entry ? (
@@ -110,13 +136,20 @@ export function ShowReel() {
                   ) : null,
                 )}
               </div>
-              <a
+              <Glass
+                as="a"
                 href="#produtos"
-                className="kicker rounded-full border border-on-night/30 px-4 py-2.5 text-on-night transition hover:bg-on-night hover:text-night"
+                shape="pill"
+                tint="cobalt"
+                interactive
+                frost={4}
+                className="kicker px-5 py-3"
               >
-                {t({ pt: 'Ver os dois por dentro', en: 'See both inside' })}
-              </a>
-            </div>
+                <span className="relative z-[4]">
+                  {t({ pt: 'Ver os dois por dentro', en: 'See both inside' })}
+                </span>
+              </Glass>
+            </Glass>
           </div>
         </div>
       </div>

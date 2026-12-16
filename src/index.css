@@ -49,7 +49,7 @@
 
 @layer components {
   .section-shell {
-    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-10;
+    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-24;
   }
 
   /* Display type: the serif carries every headline, with the italic used for
@@ -61,8 +61,39 @@
     @apply italic text-brand-500;
   }
   .on-cobalt .display em,
+  .on-cobalt-text .display em,
   .on-night .display em {
     color: inherit;
+  }
+
+  /* Headlines that sit over a scene: white, blended by difference, so they
+     turn black where a white form passes behind them and stay readable on
+     any of the forms. Needs every ancestor up to the section to stay out of
+     its own stacking context (see the `isolate` on the sections). */
+  .ink-blend {
+    color: #fff;
+    mix-blend-mode: difference;
+  }
+  .ink-blend em,
+  .ink-blend .text-brand-400,
+  .ink-blend .text-brand-500 {
+    color: inherit;
+  }
+
+  /* The header capsules get a smoked tint in the dark theme, so their labels
+     hold up over a cobalt band or a white form. */
+  :root[data-theme='dark'] .hdr .lg:not(.lg--cobalt) {
+    --g-fill: 8 9 16;
+    --g-fill-a1: 0.42;
+    --g-fill-a2: 0.26;
+  }
+
+  /* Text colours of a cobalt band, for a cobalt-tinted pane sitting on paper. */
+  .on-cobalt-text {
+    color: rgb(var(--on-cobalt));
+    --ink: var(--on-cobalt);
+    --ink-muted: 220 227 255;
+    --ink-subtle: 186 198 255;
   }
 
   /* Small uppercase label used for section marks, kickers and the menu. */
@@ -81,6 +112,26 @@
     --line: 255 255 255;
     --brand-400: 255 255 255;
     --brand-500: 255 255 255;
+    --g-fill: 255 255 255;
+    --g-fill-a1: 0.16;
+    --g-fill-a2: 0.05;
+    --g-bloom: 0.3;
+    --g-rim-hi: 0.95;
+    --g-rim-lo: 0.55;
+    --g-inner: 0.5;
+    --g-edge-top: 0.7;
+    --g-edge-bottom: 0.2;
+    --g-fringe: 0.8;
+    --g-fringe-blend: plus-lighter;
+    --g-glow: 0.25;
+    --g-drop: 0 1px 2px rgb(6 10 60 / 0.2), 0 30px 60px -28px rgb(6 10 60 / 0.7);
+    --shape: 236 240 255;
+    --shape-lit: 255 255 255;
+    --shape-shade: 150 166 240;
+    --shape-shadow: 0.45;
+    --g-read-fill: 16 34 170;
+    --g-read-a1: 0.5;
+    --g-read-a2: 0.3;
   }
   .on-night {
     background: rgb(var(--night));
@@ -93,17 +144,27 @@
     --bg-elev: 18 20 32;
     --brand-400: 132 154 255;
     --brand-500: 108 134 255;
-  }
-
-  /* Segmented toggles keep their contrast on a cobalt band: the active
-     option turns white with cobalt text instead of ink on paper. */
-  .on-cobalt [role='radiogroup'] [aria-checked='true'] {
-    background: rgb(var(--on-cobalt));
-    color: rgb(var(--cobalt));
-  }
-  .on-cobalt [role='radiogroup'] {
-    border-color: rgb(var(--on-cobalt) / 0.3);
-    background: transparent;
+    /* Glass and forms re-lit for a dark room. */
+    --g-fill: 255 255 255;
+    --g-fill-a1: 0.1;
+    --g-fill-a2: 0.025;
+    --g-bloom: 0.14;
+    --g-rim-hi: 0.75;
+    --g-rim-lo: 0.4;
+    --g-inner: 0.35;
+    --g-edge-top: 0.5;
+    --g-edge-bottom: 0.12;
+    --g-fringe: 0.75;
+    --g-fringe-blend: plus-lighter;
+    --g-glow: 0.16;
+    --g-drop: 0 1px 2px rgb(0 0 0 / 0.3), 0 30px 60px -28px rgb(0 0 0 / 0.85);
+    --shape: 226 229 238;
+    --shape-lit: 255 255 255;
+    --shape-shade: 120 125 146;
+    --shape-shadow: 0.6;
+    --g-read-fill: 12 13 22;
+    --g-read-a1: 0.62;
+    --g-read-a2: 0.4;
   }
 
   /* Curved seams between bands: the band below swells up into the one above
